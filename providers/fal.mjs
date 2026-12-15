@@ -62,7 +62,7 @@ export function createProvider(o) {
   return {
     async voice({ text, voice = "Chris", language, outDir, ...extra }) {
       if (!text || !text.trim()) throw new Error("voice: text is empty");
-      const m = models.voice;
+      const m = extra.speed ? models.voiceSpeed : models.voice; // only multilingual-v2 takes a speed (FAL.md)
       const inputs = { text, voice, timestamps: true, ...(language ? { language_code: language } : {}), ...extra };
       const r = await ctx.run({
         model: m.id, job: "voice", inputs, estimateUsd: (text.length / 1000) * m.usd,

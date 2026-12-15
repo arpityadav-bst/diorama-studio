@@ -10,6 +10,7 @@ import fs from "fs";
 import path from "path";
 import { reporter, readJSON } from "./lib.mjs";
 import { transitions } from "../engine/runstate.mjs";
+import { paceRules } from "./pace_rules.mjs";
 
 const dir = path.resolve(process.argv[2] ?? "");
 if (!fs.existsSync(path.join(dir, "plan.json"))) { console.log("usage: node checks/engage_check.mjs <videoDir> (no plan.json)"); process.exit(2); }
@@ -125,5 +126,7 @@ if (firstLine > 11 || (firstLine >= 0 && words[firstLine].e > 5.5)) R.fail("hook
 const kinds = new Set(T.map((t) => t.kind)), runs = T.reduce((a, t, i) => (i && T[i - 1].kind === t.kind ? a.concat(a[a.length - 1] + 1) : a.concat(1)), []);
 if (T.length >= 6 && kinds.size < 3) R.fail("trans.kinds", `${T.length} transitions use ${kinds.size} kinds (${[...kinds].join(", ")})`, "choose one per beat: cut, push into a detail, whip on a time jump, match cut on a shape, glide inside a place");
 if (Math.max(0, ...runs) > 4) R.fail("trans.run", `${Math.max(...runs)} transitions of one kind in a row`, "break the run with a push, a whip or a match cut");
+
+paceRules({ plan, words, info, endcard, fps, R });
 
 R.end(`${S.length} shots, ${distinct} framings, a change every ${every.toFixed(1)} s, ${places.size} places, transitions ${[...kinds].join("/")}`);

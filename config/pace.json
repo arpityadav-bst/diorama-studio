@@ -1,0 +1,13 @@
+{
+  "_note": "The pace contract for Shorts (LESSONS 74). A voice slower than wps[0] is read faster (fal voiceSpeed model, speed up to 1.2) to land near target; brief_check budgets words at that rate, engage_check fails a slow plan, the free score plays at bpm and shot starts snap to its beats (engine/retime.mjs).",
+  "wps": [2.8, 3.2],
+  "target": 3.0,
+  "maxSpeed": 1.2,
+  "gap": [0.15, 0.3],
+  "deadAir": 0.45,
+  "shot": [1.5, 2.5],
+  "hold": 3.0,
+  "quiet": 3.0,
+  "hookMove": 1.0,
+  "bpm": 120
+}

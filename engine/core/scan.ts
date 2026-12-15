@@ -137,6 +137,10 @@ export const scanFrame = (f: number, world: World, cam: THREE.PerspectiveCamera)
   }
   // mesh interpenetration between any two solid objects, every 10th frame (checks/overlap_rules.mjs, LESSONS 60)
   if (f % 10 === 0) { const objs = new Map<THREE.Object3D, string>(); for (const [id, n] of NODES) if (!n.dyn || n.obj.parent) objs.set(n.obj, id); for (const [id, o] of placedObjects()) if (!objs.has(o)) objs.set(o, id); out.olap = scanOverlaps([...objs].map(([o, id]) => [id, o]), slidingIds()); }
+  // the focus target's screen box (checks/sharp_rules.mjs: the shot's subject must be sharp in the render)
+  const fk = world.focusNow, fb = fk && !fk.startsWith("cast:") ? nodeBox(fk, f) : null;
+  out.foc = fk?.startsWith("cast:") ? ((out.cast as { id: string; rect: number[] | null }[]).find((c) => `cast:${c.id}` === fk)?.rect ?? null)
+    : fb ? rect([0, 1, 2, 3, 4, 5, 6, 7].map((i) => new THREE.Vector3(i & 1 ? fb.max.x : fb.min.x, i & 2 ? fb.max.y : fb.min.y, i & 4 ? fb.max.z : fb.min.z)), cam) : null;
   if (world.creatures.herds.length) out.crt = world.creatures.scan(f, cam); // creature legs, feet, spacing (checks/creature_rules.mjs)
   console.log("DSCAN " + JSON.stringify(out));
 };

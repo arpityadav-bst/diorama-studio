@@ -13,8 +13,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { createProvider } from "./fal.mjs";
-import { sections, table, LENGTH } from "../checks/lib.mjs";
+import { sections, table, LENGTH, voiceRate, PACE } from "../checks/lib.mjs";
 import { stage } from "../engine/runstate.mjs";
+import { tightenVoice } from "./tighten.mjs";
 import { score, sfx as synth, SFX_KINDS } from "../engine/audio/score.mjs";
 
 const args = process.argv.slice(2), [dirArg, job] = args, dir = path.resolve(dirArg ?? "");
@@ -33,8 +34,9 @@ const fail = (msg, fix) => { console.log(`FAIL ${msg}\n     fix: ${fix}`); proce
 // the voice's real words per second, measured ONCE per voice id and cached in ~/.diorama-studio/config.json voices
 // (DRYRUN-4 row 4): `rate` reads a fixed natural paragraph; the first script take also measures it when none is cached
 const SAMPLE = "On a quiet street the bakery opens before sunrise. The baker sets out trays of bread, wipes the counter and turns the sign around. A cyclist stops for coffee, a dog waits by the door, and the first bus of the day rolls past the window. By eight the shelves are half empty, and nobody is in a hurry.";
-const saveRate = (W, force) => {
-  const span = W[W.length - 1].e - W[0].s, wps = W.length / span, key = `${voiceName}|${lang}`;
+const VR = voiceRate(voiceName, lang); // the speed the script is read at (config/pace.json)
+const saveRate = (W, force, speed = 1) => {
+  const span = W[W.length - 1].e - W[0].s, wps = W.length / span, key = `${voiceName}|${lang}${speed !== 1 ? `@${speed}` : ""}`;
   const cfgP = path.join(os.homedir(), ".diorama-studio", "config.json"), cfg = fs.existsSync(cfgP) ? JSON.parse(fs.readFileSync(cfgP, "utf8")) : {};
   // every later take refines the cached rate (all words over all seconds): one voice read 2.89, 2.68 and 2.60 words/s
   // on three takes (DRYRUN-4 fix run), so a single sample can be 10% off
@@ -52,11 +54,13 @@ const rate = async () => {
 const voice = async () => {
   const text = table(S.script).map((r) => r.say).join(" ").replace(/\s+/g, " ").trim();
   if (!text) fail("the brief has no Script lines", "fill the ## Script table");
-  const r = await P.voice({ text, voice: voiceName, language: lang, outDir: audio });
-  const W = JSON.parse(fs.readFileSync(r.files.words, "utf8")), { span, wps } = saveRate(W, false);
+  const r = await P.voice({ text, voice: voiceName, language: lang, outDir: audio, ...(VR.speed !== 1 ? { speed: VR.speed } : {}) });
+  if (!r.cached) saveRate(JSON.parse(fs.readFileSync(r.files.words, "utf8")), false, VR.speed); // a new take's own rate fits the speed
+  const cut = tightenVoice(audio); // no pause over config/pace.json gap[1]
+  const W = JSON.parse(fs.readFileSync(r.files.words, "utf8")), span = W[W.length - 1].e - W[0].s, wps = W.length / span;
   const total = LENGTH.head + span + 0.25 + (fs.existsSync(path.join(audio, "..", "bi", "brief.json")) ? LENGTH.endcard : LENGTH.tail); // a brand video keeps the end card hold
   stage(dir, "voice", { vo: "audio/vo.mp3", words: W.length, seconds: +span.toFixed(2), wps: +wps.toFixed(3) });
-  console.log(`voice ${say(r)}: ${W.length} words in ${span.toFixed(1)} s (${wps.toFixed(2)} words/s, saved for ${voiceName}); ${total < len ? `the mix pads it to ${len} s (a planned hold and music)` : `the mix runs ${total.toFixed(1)} s for a ${len} s brief`}`);
+  console.log(`voice ${say(r)}: ${W.length} words in ${span.toFixed(1)} s after ${cut.toFixed(2)} s of pauses cut (${wps.toFixed(2)} words/s, saved for ${voiceName}); ${total < len ? `the mix pads it to ${len} s (a planned hold and music)` : `the mix runs ${total.toFixed(1)} s for a ${len} s brief`}`);
 };
 const music = async () => {
   const line = sound.find((l) => /^-\s*music\s*:/i.test(l)) ?? "- music: score", v = line.replace(/^-\s*music\s*:\s*/i, "");
@@ -66,10 +70,10 @@ const music = async () => {
   } else {
     const mood = /tense/i.test(v) ? "tense" : /warm/i.test(v) ? "warm" : "curious";
     for (const f of ["music.mp3"]) fs.rmSync(path.join(audio, f), { force: true }); // one music file: the mix takes the first it finds
-    score(path.join(audio, "music.wav"), len + 4, { mood });
-    console.log(`music: free score (${mood}), $0`);
+    score(path.join(audio, "music.wav"), len + 4, { mood, bpm: PACE.bpm }); // the pace's tempo: shot starts snap to its beats
+    console.log(`music: free score (${mood}, ${PACE.bpm} bpm), $0`);
   }
-  stage(dir, "music");
+  stage(dir, "music", { bpm: PACE.bpm });
 };
 const effects = async () => {
   let n = 0;

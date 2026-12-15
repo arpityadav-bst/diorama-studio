@@ -14,7 +14,7 @@ export type PolishTune = { maxCoC?: number; nearScale?: number; bloom?: number; 
 const tune = (): PolishTune => ((PLAN as { polish?: PolishTune } | null)?.polish ?? {});
 export const BASE = B;
 
-export const lens = () => ({ maxCoC: clamp(tune().maxCoC ?? 12, B.dof.maxCoC), nearScale: clamp(tune().nearScale ?? 0.8, B.dof.nearScale) });
+export const lens = () => ({ maxCoC: clamp(tune().maxCoC ?? 8, B.dof.maxCoC), nearScale: clamp(tune().nearScale ?? 0.8, B.dof.nearScale) });
 export const bloom = () => ({ intensity: clamp(tune().bloom ?? 0.4, B.bloom.intensity), threshold: clamp(0.92, B.bloom.threshold), radius: B.bloom.radius, levels: B.bloom.levels });
 export const ao = () => ({ intensity: clamp(2.4, B.ao.intensity), distanceFalloff: clamp(0.6, B.ao.distanceFalloff), aoSamples: B.ao.aoSamples[0], denoiseSamples: B.ao.denoiseSamples[0], denoiseRadius: 10 });
 /** contact occlusion radius for a subject `dist` m away: the tank's 2.2 m at about 10 m, scaled down for close-ups */

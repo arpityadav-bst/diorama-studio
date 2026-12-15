@@ -19,7 +19,7 @@ on a shared PC wrap them in its heavy lock.
 1. **Brief card.** Copy `templates/brief.md` to `videos/<slug>/brief.md` and fill it (facts with sources, the
    script, builds, sound). `node checks/all.mjs videos/<slug> --light` until PASS; copy the cost and times it prints.
 2. **Stop 1.** Show the card (fields, script lines, cost, time). Nothing paid runs before the user's yes.
-3. **Voice.** `node providers/run.mjs videos/<slug> audio`, then `node engine/mix.mjs videos/<slug>`.
+3. **Voice.** `node providers/run.mjs videos/<slug> audio`, then `node engine/mix.mjs videos/<slug>`. The pace is fixed by `config/pace.json` (about 3 words a second, pauses cut to 0.28 s, 120 bpm score). After a re-voice of an already timed plan, `node engine/retime.mjs videos/<slug> <old words.json>`.
 4. **Builds.** Only what the Builds list names (below).
 5. **Plan.** Write `plan.json` from `examples/fernleaf/plan.json` and `PLAN-REFERENCE.md`. Then the **engagement
    pass**: answer the 40 questions in `ENGAGEMENT.md` against the plan in one pass and edit it. Then

@@ -14,6 +14,7 @@ import { groupWords } from "../engine/text/groups.mjs";
 import { endcardRules } from "./story_rules.mjs";
 import { textJitter } from "./text_jitter.mjs";
 import { deliveryRules } from "./delivery_rules.mjs";
+import { sharpRules } from "./sharp_rules.mjs";
 
 const args = process.argv.slice(2), dir = path.resolve(args[0] ?? "");
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -130,6 +131,10 @@ for (const l of rep.slice(0, 4)) R.note(l);
   const T = await textJitter(plan, Array.isArray(j) ? j : j.words, vid, path.join(dir, "work", "scan.jsonl"));
   for (const b of T.bad) R.fail(`jitter.${b.kind.split(" ")[0]}@${b.a}`, `${b.kind} moves while held (frame ${b.f}: best match ${b.dx} px across, ${b.dy} px down; ${b.grow}% of its pixels off their place)`, "held text must sit on whole pixels at a steady size: check engine/text (fonts.ts face order, Captions and Overlay rounding, the pop settling to 1)");
   rep.push(`TEXT ${T.spans} held spans, ${T.bad.length} jitter`); R.note(`text: ${T.spans} held spans measured, ${T.bad.length} move`); }
+// ---- sharpness (LESSONS 73): the shot's subject sharp, the frame never mush outside the caption band ----
+{ const S = await sharpRules(vid, path.join(dir, "work", "scan.jsonl"), plan.frames, [capRows[0] / H, capRows[1] / H], (f) => planned(f) || f >= plan.frames - fps, (id, m, fx) => R.fail(id, m, fx));
+  const sv = S.filter((r) => r.subj !== null).map((r) => r.subj).sort((a, b) => a - b);
+  R.note(`sharpness: ${S.length} frames, subject in ${sv.length} (lowest ${sv[0]?.toFixed(0) ?? "-"}), frame lowest ${Math.min(...S.map((r) => r.frame)).toFixed(0)}`); }
 // ---- delivery (LESSONS 65): final under 70 MB, portrait 1080x1920, never pixelated (SSIM against the render master) ----
 { const before = rep.length; deliveryRules(dir, plan, R, rep); for (const l of rep.slice(before)) R.note(l.toLowerCase()); }
 R.end(`${n} frames, ${cuts.length} scene changes`);

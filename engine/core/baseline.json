@@ -1,7 +1,7 @@
 {
   "_about": "The polish every video inherits, whatever its look, set, props or subject (LESSONS 62). Measured from the tank video (blender-lab/ghost-army, ghostarmy2: GhostArmyV2.tsx post chain, lights.ts, world.ts, post2.ts FILM, STYLE.md). Each [floor, ceiling] pair is the range a look preset or plan.polish may tune inside; engine/core/polish.ts clamps to it, and checks/polish_rules.mjs fails a render whose logged chain or rig (DPOST) is outside it.",
   "ao": { "radiusPerMetre": 0.22, "radius": [0.06, 2.2], "intensity": [2.2, 3.0], "distanceFalloff": [0.5, 1.0], "aoSamples": [16, 32], "denoiseSamples": [8, 16] },
-  "dof": { "maxCoC": [10, 24], "nearScale": [0.6, 1.2], "cInf": { "close": 16, "mid": 11, "far": 7 }, "cInfFloor": 5 },
+  "dof": { "maxCoC": [6, 10], "nearScale": [0.6, 1.2], "cInf": { "close": 9, "mid": 6, "far": 4 }, "cInfFloor": 3 },
   "bloom": { "intensity": [0.3, 0.5], "threshold": [0.88, 0.96], "radius": 0.7, "levels": 6 },
   "tone": "NEUTRAL",
   "grade": { "sat": [0.7, 0.94], "contrast": [1.02, 1.1], "vig": [0.28, 0.48], "fade": [0.18, 0.32], "grain": [0.008, 0.03] },

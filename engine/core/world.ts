@@ -76,17 +76,22 @@ export class World {
   /** the shot's focus target (LESSONS 62): the nearest hero subject, engage hero or person in view at the shot's
    *  middle frame, so every subject kind gets the focus pull and the pick never flips inside a shot */
   private focusKeys = new Map<string, string | null>();
-  focusKey(shot: { id: string; a: number; b: number }, cam: THREE.PerspectiveCamera) {
+  focusNow: string | null = null; // this frame's focus target (the probe logs its screen box for render_qa's sharpness check)
+  focusKey(shot: { id: string; a: number; b: number; cam?: { frame?: { on?: string[] } } }, cam: THREE.PerspectiveCamera) {
     if (this.focusKeys.has(shot.id)) return this.focusKeys.get(shot.id)!;
     const fm = Math.round((shot.a + shot.b) / 2), c = cam.clone(); applyCam(c, camAt(fm)); c.updateMatrixWorld(); c.updateProjectionMatrix();
     const fwd = new THREE.Vector3(); c.getWorldDirection(fwd);
     const inView = (p: THREE.Vector3) => { const q = p.clone().project(c); return q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 && p.clone().sub(c.position).dot(fwd) > 0.1; };
     const ids = [...(PLAN!.subjects ?? []).map((s) => s.id), (PLAN as { engage?: { hero?: string } }).engage?.hero].filter((x): x is string => !!x);
+    // the shot's own subject first (its framing list, cam.frame.on: what the shot is about), then heroes and people:
+    // the nearest person or hero in a shot about something else put the lens on the wrong plane (LESSONS 73)
+    const on = (shot.cam?.frame?.on ?? []).map((k) => (PLAN!.cast ?? []).some((c) => c.id === k) ? `cast:${k}` : k);
     const keys = [...ids, ...actorsAt(fm).filter((a) => a.id !== "animal").map((a) => `cast:${a.id}`)];
     // a target present for the whole shot only: one that leaves mid-shot (a taxi driving off) would drop the focus
     const whole = (k: string) => [shot.a, shot.b - 1].every((g) => !!focusAt(k, g));
-    const best = keys.map((k) => [k, focusAt(k, fm)] as const).filter((x): x is readonly [string, THREE.Vector3] => !!x[1] && inView(x[1]) && whole(x[0]))
+    const pick = (ks: string[]) => ks.map((k) => [k, focusAt(k, fm)] as const).filter((x): x is readonly [string, THREE.Vector3] => !!x[1] && inView(x[1]) && whole(x[0]))
       .sort((x, y) => x[1].distanceTo(c.position) - y[1].distanceTo(c.position))[0]?.[0] ?? null;
+    const best = pick(on) ?? pick(keys);
     if (allLoaded()) this.focusKeys.set(shot.id, best); // a pick made before the models land differs per render chunk
     return best;
   }
@@ -108,7 +113,7 @@ export class World {
     // lens blur in one frame (render_qa spike). The animal's head while it is in front of the lens, in frame or not.
     const h = this.animal.head();
     if (h && h.clone().sub(cam.position).dot(fwd) > 0.3) focusP = h;
-    else if (!h) { const k = this.focusKey(shot, cam), p = k ? focusAt(k, f) : null; if (p) focusP = p; }
+    else if (!h) { const k = this.focusKey(shot, cam), p = k ? focusAt(k, f) : null; if (p) focusP = p; this.focusNow = p ? k : null; }
     const dist = Math.max(0.3, focusP.clone().sub(cam.position).dot(fwd));
     // world-fixed sun per mood, shadow box around the subject
     this.sunDir.set(...keyDir(mood, shot.place, L.sunDir, allLoaded())).normalize(); // the key behind the cameras' shoulder

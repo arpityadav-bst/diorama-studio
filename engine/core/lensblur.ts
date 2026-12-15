@@ -25,9 +25,9 @@ uniform float band;       // the sharp band's centre (uv y of the subject)
 float cocAt(float d, float s, float y) {      // signed CoC radius in output px
   float c = cInf * s * (1.0 - focus / max(d, 1e-3));
   if (c < 0.0) c *= nearScale;
-  float t = tilt * 9.0 * s * smoothstep(0.1, 0.5, abs(y - band));
+  float t = tilt * 6.0 * s * smoothstep(0.1, 0.5, abs(y - band));
   c = c < 0.0 ? -max(-c, t) : max(c, t);
-  float m = max(maxCoC, 9.0 * tilt) * s;
+  float m = max(maxCoC, 6.0 * tilt) * s;
   return clamp(c, -m, m);
 }
 float distAt(vec2 uv) { return -getViewZ(readDepth(uv)); }
@@ -53,7 +53,7 @@ void mainImage(const in vec4 inputColor, const in vec2 uv, const in float depth,
   }
   vec3 col = acc / wsum;
 #if NEAR_TAPS > 0
-  float M = max(maxCoC, 9.0 * tilt) * s;
+  float M = max(maxCoC, 6.0 * tilt) * s;
   vec3 fg = vec3(0.0); float fw = 0.0, cov = 0.0;
   for (int i = 0; i < NEAR_TAPS; i++) {
     float rr = sqrt((float(i) + 0.5) / float(NEAR_TAPS)) * M;

@@ -86,9 +86,33 @@ export const readJSON = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 // rate in config/languages.json. Both checks allow the same tolerance.
 export const LENGTH = { tol: 0.06, head: 0.4, tail: 1.2, endcard: 3.1 }; // endcard: the caption clears (0.6 s) and the card holds 2.5 s
 export const userConfig = () => { const p = path.join(os.homedir(), ".diorama-studio", "config.json"); return fs.existsSync(p) ? readJSON(p) : {}; };
+export const PACE = readJSON(path.join(ROOT, "config", "pace.json"));
+/** the delivered rate: the voice's measured (or stock) rate, and the speed it is read at to reach the pace contract
+ *  (config/pace.json: a voice under wps[0] is sped up toward target, at most maxSpeed); a take at that speed is
+ *  measured and cached under `<voice>|<lang>@<speed>` and wins once it exists */
 export const voiceRate = (voice, lang) => {
-  const LANG = readJSON(path.join(ROOT, "config", "languages.json")), v = userConfig().voices?.[`${voice}|${lang}`];
-  return v?.wps ? { wps: v.wps, from: `measured on ${voice} (${v.words} words)` } : { wps: LANG[lang]?.wps ?? 2.95, from: `config/languages.json ${lang}` };
+  const LANG = readJSON(path.join(ROOT, "config", "languages.json")), V = userConfig().voices ?? {}, v = V[`${voice}|${lang}`];
+  const base = v?.wps ? { wps: v.wps, from: `measured on ${voice} (${v.words} words)` } : { wps: LANG[lang]?.wps ?? 2.95, from: `config/languages.json ${lang}` };
+  if (base.wps >= PACE.wps[0]) return { ...base, speed: 1 };
+  // the speed model reads at its own base rate (George: 2.54 words/s on the default model, 2.92 on the speed model at
+  // 1.0, so 1.18 overshot to 3.45): a measured sped take gives that base, and the next speed is solved from it
+  const sped = Object.entries(V).filter(([k, x]) => k.startsWith(`${voice}|${lang}@`) && x.wps).map(([k, x]) => x.wps / Number(k.split("@")[1]));
+  const mBase = sped.length ? sped.reduce((a, b) => a + b, 0) / sped.length : base.wps;
+  // two or more measured speeds: a straight line through (speed, words/s) is solved for the target (takes are not
+  // proportional: 2.74 at 1.03 and 3.45 at 1.18 on one voice)
+  const pts = Object.entries(V).filter(([k, x]) => k.startsWith(`${voice}|${lang}@`) && x.wps).map(([k, x]) => [Number(k.split("@")[1]), x.wps]);
+  // a measured speed already inside the band is kept (the closest to target): a rerun hits the cached take
+  const good = pts.filter((p) => p[1] >= PACE.wps[0] && p[1] <= PACE.wps[1]).sort((x, y) => Math.abs(x[1] - PACE.target) - Math.abs(y[1] - PACE.target))[0];
+  if (good) { const m = V[`${voice}|${lang}@${good[0]}`]; return { wps: m.wps, speed: good[0], from: `measured on ${voice} at speed ${good[0]} (${m.words} words)` }; }
+  let raw = PACE.target / mBase;
+  if (pts.length >= 2) {
+    const n = pts.length, sx = pts.reduce((a, p) => a + p[0], 0) / n, sy = pts.reduce((a, p) => a + p[1], 0) / n;
+    const a = pts.reduce((q, p) => q + (p[0] - sx) * (p[1] - sy), 0) / Math.max(1e-6, pts.reduce((q, p) => q + (p[0] - sx) ** 2, 0));
+    if (a > 0.1) raw = sx + (PACE.target - sy) / a;
+  }
+  const speed = +Math.max(0.9, Math.min(PACE.maxSpeed, raw)).toFixed(2);
+  const m = V[`${voice}|${lang}@${speed}`];
+  return m?.wps ? { wps: m.wps, speed, from: `measured on ${voice} at speed ${speed} (${m.words} words)` } : { wps: +(pts.length >= 2 ? PACE.target : mBase * speed).toFixed(3), speed, from: `${sped.length ? `the speed model measured on ${voice}` : base.from}, read at speed ${speed}` };
 };
 /** words that fit L seconds; a branded video reserves the end card's 2.5 s hold instead of the plain tail */
 export const wordsFor = (len, wps, endcard = false) => Math.max(1, (len - LENGTH.head - (endcard ? LENGTH.endcard : LENGTH.tail)) * wps);

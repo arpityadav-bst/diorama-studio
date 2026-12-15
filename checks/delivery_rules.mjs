@@ -8,9 +8,11 @@ import { DELIVERY } from "../engine/delivery.mjs";
 
 const probe = (f) => JSON.parse(spawnSync("ffprobe", ["-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "json", f], { encoding: "utf8" }).stdout || "{}").streams?.[0];
 
-/** SSIM (all planes) of a against b on n frames spread through `frames`; null when ffmpeg gives none */
+/** SSIM (all planes) of a against b on n frames spread through `frames`, both at half size (540x960, area): blocking
+ *  and smearing show at viewing scale, the static grain and in-focus texture the encode thins do not (LESSONS 73: a
+ *  sharp wheat field read 0.955 at full size against 0.97 here, with no visible difference); null when ffmpeg gives none */
 const ssim = (a, b, frames, n) => {
-  const step = Math.max(1, Math.floor(frames / n)), sel = `select='not(mod(n\\,${step}))*lt(n\\,${step * n})',setpts=N/TB`;
+  const step = Math.max(1, Math.floor(frames / n)), sel = `select='not(mod(n\\,${step}))*lt(n\\,${step * n})',setpts=N/TB,scale=540:960:flags=area`;
   const r = spawnSync("ffmpeg", ["-v", "info", "-nostats", "-i", a, "-i", b, "-an", "-lavfi", `[0:v]${sel}[x];[1:v]${sel}[y];[x][y]ssim`, "-f", "null", "-"], { encoding: "utf8" });
   const m = /SSIM .*All:([0-9.]+)/.exec(r.stderr ?? "");
   return m ? Number(m[1]) : null;
