@@ -11,8 +11,17 @@ A Claude Code skill that turns a topic into a 9:16 narrated video in a miniature
 
 ## 2. Copy the skill
 
-Unzip `diorama-studio.zip` so the folder sits at `~/.claude/skills/diorama-studio/`; on Windows, `~` is your
-user folder.
+Clone it into your Claude Code skills folder (on Windows, `~` is your user folder):
+
+```
+git clone https://github.com/arpityadav-bst/diorama-studio ~/.claude/skills/diorama-studio
+```
+
+For brand videos, clone its sibling skill too:
+
+```
+git clone https://github.com/arpityadav-bst/brand-integration ~/.claude/skills/brand-integration
+```
 
 ## 3. Install the engine
 
