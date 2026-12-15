@@ -6,6 +6,8 @@ import { GLTFLoader, GLTF } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 let pending = 0; const idle: (() => void)[] = [];
 export const whenLoaded = (f: () => void) => { if (pending === 0) f(); else idle.push(f); };
+/** true once every glTF and held texture has landed (world/seat.ts seats parts only then) */
+export const allLoaded = () => pending === 0;
 /** a load the first frame must wait for (a decal texture until it is placed on its host: DRYRUN-4 row 12). The
  *  frame's redraw waits in whenLoaded, so no frame is drawn before it lands; returns the release function. */
 export const hold = (label: string, ms = 170000) => {

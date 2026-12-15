@@ -1,7 +1,8 @@
-// The one composition every video renders: the plan's world through the diorama post chain (N8AO contact occlusion,
-// camera motion blur ONLY inside whip pans, lens blur maxCoC 5 focused on the subject, gentle bloom, Neutral tone
-// map, the film grade per mood), then the text overlay, captions and the audio. Defaults from LESSONS 1.
-import React, { useEffect, useMemo, useState } from "react";
+// The one composition every video renders: the plan's world through the polish baseline (core/polish.ts and
+// baseline.json, LESSONS 62: N8AO contact occlusion scaled to the subject distance, camera motion blur ONLY inside
+// whip pans, lens blur focused on the subject, gentle bloom, Neutral tone map, the film grade per mood, static grain),
+// then the text overlay, captions and the audio. A look or plan.polish tunes it inside its range, never drops it.
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, Audio, continueRender, delayRender, useCurrentFrame } from "remotion";
 import { ThreeCanvas } from "@remotion/three";
@@ -23,12 +24,12 @@ import { Overlay } from "../text/Overlay";
 import { Captions } from "../text/Captions";
 import { loadFonts, loadBrandFonts } from "../text/fonts";
 import { scanFrame } from "./scan";
+import { lens, bloom, ao as aoCfg, aoRadius, film, grainK, motionBlurOn, postReport, BASE } from "./polish";
 
-let SCAN = false; // the scene probe (checks/scene_probe.mjs) renders with scan: true
+let SCAN = false, reported = false; // the scene probe (checks/scene_probe.mjs) renders with scan: true
 
-export const LENS = { maxCoC: 5, nearScale: 0.6 };
 const makeBloom = (H: number) => {
-  const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.4, luminanceThreshold: 0.92, luminanceSmoothing: 0.25, mipmapBlur: true, levels: 6, radius: 0.7 });
+  const o = bloom(), b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: o.intensity, luminanceThreshold: o.threshold, luminanceSmoothing: 0.25, mipmapBlur: true, levels: o.levels, radius: o.radius });
   const mip = b.mipmapBlurPass, setSize = mip.setSize.bind(mip);
   mip.setSize = (w: number, h: number) => setSize(Math.round((H * w) / Math.max(h, 1)), H);
   return b;
@@ -40,17 +41,18 @@ const Inner: React.FC = () => {
   const world = useMemo(() => new World(gl), [gl]);
   const fx = useMemo(() => {
     const ao = new N8AOPostPass(scene, camera, P.width, P.height);
-    Object.assign(ao.configuration, { aoRadius: 0.6, distanceFalloff: 0.6, intensity: 2.4, aoSamples: 16, denoiseSamples: 8, denoiseRadius: 10, gammaCorrection: false, halfRes: false });
+    Object.assign(ao.configuration, { aoRadius: aoRadius(4), ...aoCfg(), gammaCorrection: false, halfRes: false });
     return {
-      ao, mb: new MotionBlurEffect(), lens: new LensBlur(LENS), bloom: makeBloom(P.height),
+      ao, mb: new MotionBlurEffect(), lens: new LensBlur(lens()), bloom: makeBloom(P.height),
       tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }), film: new FilmGradeEffect(),
     };
   }, [camera, scene, P]);
   useEffect(() => () => fx.ao.dispose(), [fx]);
+  const lensRef = useRef<(r: ReturnType<World["update"]>) => void>(() => {});
   useEffect(() => {
     const h = delayRender("assets redraw");
     // models land after this frame's React render, and their textures after them: pose the world again, then draw
-    whenIdle(() => whenLoaded(() => whenIdle(() => requestAnimationFrame(() => { world.update(f, camera as THREE.PerspectiveCamera, scene); advance(performance.now()); if (SCAN) scanFrame(f, world, camera as THREE.PerspectiveCamera); const miss = missingParts(); if (miss.length) console.log(`DS_MISS ${f} ${miss.join(",")}`); continueRender(h); }))));
+    whenIdle(() => whenLoaded(() => whenIdle(() => requestAnimationFrame(() => { lensRef.current(world.update(f, camera as THREE.PerspectiveCamera, scene)); advance(performance.now()); if (SCAN) scanFrame(f, world, camera as THREE.PerspectiveCamera); const miss = missingParts(); if (miss.length) console.log(`DS_MISS ${f} ${miss.join(",")}`); continueRender(h); }))));
   }, [f, advance, world, camera, scene]);
   const post = useMemo(() => (
     <EffectComposer multisampling={4}>
@@ -63,14 +65,20 @@ const Inner: React.FC = () => {
       <primitive object={fx.film} dispose={null} />
     </EffectComposer>
   ), [fx]);
+  // the lens and contact shadows follow the world's frame; the redraw after loading applies them again, or a tab's first
+  // frame keeps a focus picked before its models landed (render_qa spikes at chunk and tab starts)
+  const lensTo = (r: ReturnType<World["update"]>) => {
+    fx.ao.configuration.aoRadius = aoRadius(r.focus); // contact shadows at the subject's scale (a pot, a tank, a street)
+    fx.lens.focus = r.focus; fx.lens.cInf = r.cInf; fx.lens.tilt = r.tilt; fx.lens.band = r.band;
+  };
   const r = world.update(f, camera as THREE.PerspectiveCamera, scene);
   const tr = transAt(f);
-  fx.mb.set(camera as THREE.PerspectiveCamera, viewProj(camAt(f - 0.5, f)), tr && (tr.kind === "whip" || tr.kind === "push") ? 1.0 : 0);
-  fx.lens.focus = r.focus;
-  fx.lens.cInf = r.cInf;
-  fx.lens.tilt = r.tilt; fx.lens.band = r.band;
-  if (tr) fx.film.set(moodLook(shotAt(tr.at - 1).mood).film, moodLook(shotAt(tr.at).mood).film, smooth((f - (tr.at - tr.h)) / (2 * tr.h)), f);
-  else fx.film.set(moodLook(r.mood).film, moodLook(r.mood).film, 0, f);
+  fx.mb.set(camera as THREE.PerspectiveCamera, viewProj(camAt(f - 0.5, f)), motionBlurOn(tr?.kind) ? 1.0 : 0);
+  lensTo(r); lensRef.current = lensTo;
+  if (tr) fx.film.set(film(moodLook(shotAt(tr.at - 1).mood).film), film(moodLook(shotAt(tr.at).mood).film), smooth((f - (tr.at - tr.h)) / (2 * tr.h)), f);
+  else fx.film.set(film(moodLook(r.mood).film), film(moodLook(r.mood).film), 0, f);
+  if (SCAN && !reported) { reported = true; postReport({ ao: { ...fx.ao.configuration, radiusAt: [aoRadius(0.4), aoRadius(10)] }, lens: lens(), bloom: { intensity: fx.bloom.intensity, threshold: fx.bloom.luminanceMaterial.threshold },
+    tone: fx.tone.mode === ToneMappingMode.NEUTRAL ? "NEUTRAL" : String(fx.tone.mode), grain: GRAIN.k, mb: BASE.motionBlur, film: Object.fromEntries(Object.keys(P.moods).map((m) => [m, film(moodLook(m).film)])), rig: world.rig() }); }
   return (
     <>
       <primitive object={world.root} dispose={null} />
@@ -89,7 +97,7 @@ export const Video: React.FC<VideoProps> = ({ plan, dpr, captions = true, audio 
   useEffect(() => { if (ok && h !== null) continueRender(h); }, [ok, h]);
   if (!ok || !PLAN) return null;
   const P = PLAN;
-  if (P.grain !== undefined) GRAIN.k = P.grain;
+  GRAIN.k = grainK(P.grain ?? 0.45); // plan.grain tunes it inside the baseline, never off
   loadBrandFonts(P.brand, vfile);
   return (
     <AbsoluteFill data-zone-root style={{ background: P.background ?? "#c9bfa9" }}>

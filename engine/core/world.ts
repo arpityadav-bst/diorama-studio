@@ -23,8 +23,18 @@ import { attachToNodes } from "../animal/attach";
 import { buildWorld, WORLD } from "../world/build";
 import { WorldSpec } from "../world/keys";
 import { nodeBox, updateNodes } from "../world/registry";
+import { seatAll } from "../world/seat";
+import { allLoaded } from "./load";
+import { cInfAt, keyDir, light as lightOf, tilt as tiltOf } from "./polish";
+import { actorsAt } from "./actors";
 
 export type Frame = { focus: number; cInf: number; mood: string; tilt: number; band: number };
+/** where a focus target is at frame f: a plan node's box centre, or a person's chest (`cast:<id>`) */
+const focusAt = (k: string, f: number): THREE.Vector3 | null => {
+  if (k.startsWith("cast:")) { const a = actorsAt(f).find((x) => x.id === k.slice(5)); return a ? new THREE.Vector3(a.base[0], a.base[1] + 0.85 * (a.top - a.base[1]), a.base[2]) : null; }
+  return nodeBox(k, f)?.getCenter(new THREE.Vector3()) ?? null;
+};
+
 export class World {
   root = new THREE.Group();
   private sun = new THREE.DirectionalLight("#fff3e0", 3);
@@ -52,10 +62,37 @@ export class World {
     this.cast = new Cast(R); this.fx = new Effects(R); this.marks = new Marks(R);
   }
 
+  /** the light rig as built, for the probe's DPOST line (checks/polish_rules.mjs) */
+  rig() {
+    const moods = Object.keys(PLAN!.moods), el = (m: string) => { const L = moodLook(m), places = [...new Set(PLAN!.shots.filter((s) => s.mood === m).map((s) => s.place))];
+      return places.map((p) => Math.round((Math.asin(new THREE.Vector3(...keyDir(m, p, L.sunDir, true)).normalize().y) * 1800) / Math.PI) / 10); };
+    return { shadowMap: this.sun.shadow.mapSize.x, shadowRadius: this.sun.shadow.radius, castShadow: this.sun.castShadow, fog: !!this.fog,
+      moods: Object.fromEntries(moods.map((m) => { const L = lightOf(moodLook(m)); return [m, { sunEl: el(m), hemiI: L.hemiI, envI: L.envI, fogFar: L.fogFar }]; })) };
+  }
+
+  /** the shot's focus target (LESSONS 62): the nearest hero subject, engage hero or person in view at the shot's
+   *  middle frame, so every subject kind gets the focus pull and the pick never flips inside a shot */
+  private focusKeys = new Map<string, string | null>();
+  focusKey(shot: { id: string; a: number; b: number }, cam: THREE.PerspectiveCamera) {
+    if (this.focusKeys.has(shot.id)) return this.focusKeys.get(shot.id)!;
+    const fm = Math.round((shot.a + shot.b) / 2), c = cam.clone(); applyCam(c, camAt(fm)); c.updateMatrixWorld(); c.updateProjectionMatrix();
+    const fwd = new THREE.Vector3(); c.getWorldDirection(fwd);
+    const inView = (p: THREE.Vector3) => { const q = p.clone().project(c); return q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 && p.clone().sub(c.position).dot(fwd) > 0.1; };
+    const ids = [...(PLAN!.subjects ?? []).map((s) => s.id), (PLAN as { engage?: { hero?: string } }).engage?.hero].filter((x): x is string => !!x);
+    const keys = [...ids, ...actorsAt(fm).filter((a) => a.id !== "animal").map((a) => `cast:${a.id}`)];
+    // a target present for the whole shot only: one that leaves mid-shot (a taxi driving off) would drop the focus
+    const whole = (k: string) => [shot.a, shot.b - 1].every((g) => !!focusAt(k, g));
+    const best = keys.map((k) => [k, focusAt(k, fm)] as const).filter((x): x is readonly [string, THREE.Vector3] => !!x[1] && inView(x[1]) && whole(x[0]))
+      .sort((x, y) => x[1].distanceTo(c.position) - y[1].distanceTo(c.position))[0]?.[0] ?? null;
+    if (allLoaded()) this.focusKeys.set(shot.id, best); // a pick made before the models land differs per render chunk
+    return best;
+  }
+
   update(f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene): Frame {
+    if (allLoaded()) seatAll(this.root); // once: every part seated, carried and draped (world/seat.ts)
     applyCam(cam, camAt(f));
     cam.layers.enable(NOINK);
-    const mood = shotAt(f).mood, L = moodLook(mood);
+    const shot = shotAt(f), mood = shot.mood, L = lightOf(moodLook(mood));
     // the story first: the animal's pose gives the focus point
     this.worldUp?.(f, PLAN!.fps);
     this.props.update(f);
@@ -63,19 +100,16 @@ export class World {
     this.animal.update(f);
     const fwd = new THREE.Vector3(); cam.getWorldDirection(fwd);
     let focusP = cam.position.clone().addScaledVector(fwd, 4);
+    // the focus target is chosen once per shot and followed through it: a pick that flips frame to frame pops the
+    // lens blur in one frame (render_qa spike). The animal's head while it is in front of the lens, in frame or not.
     const h = this.animal.head();
-    if (h) {
-      const d = h.clone().sub(cam.position).dot(fwd), p = h.clone().project(cam);
-      if (d > 0.3 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1) focusP = h;
-    } else for (const s of PLAN!.subjects ?? []) {
-      // no animal: the lens focuses on the first hero subject in view (a ship, a building)
-      const b = nodeBox(s.id, f), c = b?.getCenter(new THREE.Vector3()), p = c?.clone().project(cam);
-      if (c && p && p.z < 1 && Math.abs(p.x) < 1 && Math.abs(p.y) < 1) { focusP = c; break; }
-    }
+    if (h && h.clone().sub(cam.position).dot(fwd) > 0.3) focusP = h;
+    else if (!h) { const k = this.focusKey(shot, cam), p = k ? focusAt(k, f) : null; if (p) focusP = p; }
     const dist = Math.max(0.3, focusP.clone().sub(cam.position).dot(fwd));
     // world-fixed sun per mood, shadow box around the subject
-    this.sunDir.set(...L.sunDir).normalize();
-    const sh = THREE.MathUtils.clamp(dist * 0.95, 3.5, 16), sd = 80 + 2 * sh;
+    this.sunDir.set(...keyDir(mood, shot.place, L.sunDir, allLoaded())).normalize(); // the key behind the cameras' shoulder
+    // the box reaches back past the camera: a foreground shadow near the lens never pops when the focus moves
+    const sh = THREE.MathUtils.clamp(Math.max(dist * 0.95, Math.min(dist, 12) * 1.15), 3.5, 16), sd = 80 + 2 * sh;
     const tgt = cam.position.clone().addScaledVector(fwd, Math.min(dist, 12));
     this.sun.position.copy(tgt).addScaledVector(this.sunDir, sd); this.sun.target.position.copy(tgt);
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
@@ -98,11 +132,11 @@ export class World {
     this.cast.update(f, cam, light, (c, ff) => this.props.reach(c, ff));
     this.fx.update(f, { hip: () => this.animal.hip(), box: (n, ff) => this.props.box(n, ff) });
     this.marks.update(f, cam);
-    let cInf = dist < 2.2 ? 11 : dist < 4.5 ? 8 : 5;
+    let cInf = cInfAt(dist);
     const tr = transAt(f);
     if (tr) cInf *= 1 - 0.5 * Math.sin(Math.PI * smooth((f - (tr.at - tr.h)) / (2 * tr.h)));
     // tilt-shift on high wides (STYLE): grows as the camera looks down and the subject is far
-    const down = -fwd.y, tilt = WORLD && WORLD.tilt !== false ? WORLD.tilt * smooth((down - 0.28) / 0.3) * smooth((dist - 4) / 6) : 0;
+    const down = -fwd.y, tilt = tiltOf(WORLD ? WORLD.tilt : undefined) * smooth((down - 0.28) / 0.3) * smooth((dist - 4) / 6); // every set kind
     const band = focusP.clone().project(cam).y * 0.5 + 0.5;
     return { focus: dist, cInf, mood, tilt, band: Math.max(0.2, Math.min(0.8, band)) };
   }

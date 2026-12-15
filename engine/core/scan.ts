@@ -16,6 +16,8 @@ import { propAt } from "./props";
 import type { World } from "./world";
 import { gaitAt, segments, NOTES, profile } from "../animal/planner";
 import { nodeBox, NODES } from "../world/registry";
+import { scanOverlaps } from "./overlap";
+import { placedObjects, slidingIds } from "../world/seat";
 
 const SOFT = /straw|hay|grass|tuft|blanket|rug|puddle|blueprint|ground|lawn|leaf|leaves/i, SKIPNEAR = /sky|lawn|ground|dome|ring|tuft|grass|scatter|clutter|puddle/i;
 const ray = new THREE.Raycaster(), v = new THREE.Vector3(), box = new THREE.Box3();
@@ -132,6 +134,8 @@ export const scanFrame = (f: number, world: World, cam: THREE.PerspectiveCamera)
       return [e.getAttribute("data-zone"), r3(((b.left - root.left) * k) / W), r3(((b.top - root.top) * k) / H), r3(((b.right - root.left) * k) / W), r3(((b.bottom - root.top) * k) / H)];
     });
   }
+  // mesh interpenetration between any two solid objects, every 10th frame (checks/overlap_rules.mjs, LESSONS 60)
+  if (f % 10 === 0) { const objs = new Map<THREE.Object3D, string>(); for (const [id, n] of NODES) if (!n.dyn || n.obj.parent) objs.set(n.obj, id); for (const [id, o] of placedObjects()) if (!objs.has(o)) objs.set(o, id); out.olap = scanOverlaps([...objs].map(([o, id]) => [id, o]), slidingIds()); }
   console.log("DSCAN " + JSON.stringify(out));
 };
 /** is any of 5 points of the box (centre and four inner points) first hit from the lens by the node itself */

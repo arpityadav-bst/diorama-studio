@@ -75,7 +75,8 @@ before, into the cut), `whip` (a fast pan, default on a mood change), `match` (a
 | `anim` | `{ "phone": { "axes": "yk", "keys": [[234, 0.609, 180], [246, 0.6, 0]] }, "card": { "axes": "g", "keys": [[244, 0], [256, 0.3]], "vis": [[244, 615]] } }` |
 | `decals` | `[{ "id": "mark", "file": "brand/fernleaf-mark.png", "on": "phone", "at": [0, -0.0006, -0.03], "size": [0.04, 0], "pitch": 90 }]` (size `[w, 0]` keeps the image aspect; `crop` and `cover` are shares of the image) |
 | `attach` | `[{ "id": "harness", "to": "animal", "kind": "harness", "color": "#2a2a2a" }]` |
-| `solids` | `[{ "id": "escape", "glb": "props/sculpted/watch.glb", "part": "escape", "at": [1.25, 0, -0.55] }]` |
+| `solids` | `[{ "id": "escape", "glb": "props/sculpted/watch.glb", "part": "escape", "at": [1.25, 0, -0.55] }]`; seated, carried and draped by default (SCULTA.md "Seating"), `"seat": false` to opt out |
+| `polish` | optional tuning of the polish baseline (`engine/core/baseline.json`), clamped to its ranges: `{ "maxCoC": 14, "nearScale": 0.9, "bloom": 0.45, "ao": 1.2, "tilt": 1.2, "keyBehind": false }` (`keyBehind: false` keeps each preset's sun azimuth) |
 
 ## Actors
 

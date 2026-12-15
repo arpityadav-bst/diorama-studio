@@ -12,6 +12,8 @@ import { reporter, readJSON } from "./lib.mjs";
 import { FROZEN } from "./probe_more.mjs";
 import { groupWords } from "../engine/text/groups.mjs";
 import { endcardRules } from "./story_rules.mjs";
+import { textJitter } from "./text_jitter.mjs";
+import { deliveryRules } from "./delivery_rules.mjs";
 
 const args = process.argv.slice(2), dir = path.resolve(args[0] ?? "");
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -123,4 +125,11 @@ for (const s of plan.shots) { const L = luma.slice(s.a, s.b), S = sat.slice(s.a,
 fs.writeFileSync(path.join(qa, "report.md"), rep.join("\n") + "\n");
 if (args.includes("--sheets")) spawnSync("ffmpeg", ["-v", "error", "-y", "-i", vid, "-vf", "fps=5,scale=108:192,tile=10x6", path.join(qa, "sheet_%02d.jpg")]);
 for (const l of rep.slice(0, 4)) R.note(l);
+// ---- held text never moves (LESSONS 63): captions, titles, chips and the end card, after their pop-in ----
+{ const j = plan.words && fs.existsSync(path.join(dir, plan.words)) ? readJSON(path.join(dir, plan.words)) : [];
+  const T = await textJitter(plan, Array.isArray(j) ? j : j.words, vid, path.join(dir, "work", "scan.jsonl"));
+  for (const b of T.bad) R.fail(`jitter.${b.kind.split(" ")[0]}@${b.a}`, `${b.kind} moves while held (frame ${b.f}: best match ${b.dx} px across, ${b.dy} px down; ${b.grow}% of its pixels off their place)`, "held text must sit on whole pixels at a steady size: check engine/text (fonts.ts face order, Captions and Overlay rounding, the pop settling to 1)");
+  rep.push(`TEXT ${T.spans} held spans, ${T.bad.length} jitter`); R.note(`text: ${T.spans} held spans measured, ${T.bad.length} move`); }
+// ---- delivery (LESSONS 65): final under 70 MB, portrait 1080x1920, never pixelated (SSIM against the render master) ----
+{ const before = rep.length; deliveryRules(dir, plan, R, rep); for (const l of rep.slice(before)) R.note(l.toLowerCase()); }
 R.end(`${n} frames, ${cuts.length} scene changes`);

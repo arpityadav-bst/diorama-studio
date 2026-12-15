@@ -11,7 +11,7 @@ import LAYOUT from "./layout.json";
 import { lay, brandStyle, NAVY } from "./style";
 
 /** type size that fits `text` into `w` pixels on one line (Nunito Black is about 0.62 em per character) */
-const fit = (text: string, w: number, max: number) => Math.min(max, w / Math.max(1, text.length * 0.62));
+const fit = (text: string, w: number, max: number) => Math.round(Math.min(max, w / Math.max(1, text.length * 0.62))); // whole pixels: held text never re-rasterises
 
 export const EndCard: React.FC<{ t: TextSpec; f: number }> = ({ t, f }) => {
   const P = PLAN!, L = lay(P.width, P.height), k = L.k, S = brandStyle(), B = S.B, LT = LAYOUT, Z = t.zone === "top" ? LT.endcardTop : LT.endcard; // zone: "top" when the subject is low (scene_probe endcard.subject)
@@ -20,10 +20,10 @@ export const EndCard: React.FC<{ t: TextSpec; f: number }> = ({ t, f }) => {
   const panel = lock?.on === "light" ? (B.accent && S.lum(B.accent) > 0.6 ? B.accent : "#ffffff") : B.text ?? "#1c1c1c";
   const ink = dark ? "#ffffff" : B.text ?? "#1c1c1c", fade = Math.min(1, (f - t.a) / 8);
   const zw = (Z.x1 - Z.x0) * L.W, name = t.name ?? B.name ?? "", claims = (t.claims ?? []).slice(0, 2);
-  const pill = W ? 68 * k : 0, nameSize = fit(name, zw - pill, 150 * k), claimSize = Math.min(...claims.map((c) => fit(c, zw - pill, 64 * k)), 64 * k);
+  const pill = W ? 68 * k : 0, nameSize = fit(name, zw - pill, 150 * k), claimSize = Math.round(Math.min(...claims.map((c) => fit(c, zw - pill, 64 * k)), 64 * k));
   return (
     <div style={{ position: "absolute", inset: 0, background: W ? "transparent" : ground, opacity: fade }}>
-      <div style={{ position: "absolute", left: Z.x0 * L.W, width: zw, top: Z.y0 * L.H, height: (Z.y1 - Z.y0) * L.H, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 34 * k }}>
+      <div style={{ position: "absolute", left: Math.round(Z.x0 * L.W), width: Math.round(zw), top: Math.round(Z.y0 * L.H), height: Math.round((Z.y1 - Z.y0) * L.H), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 34 * k }}>
         {lock ? (
           <div style={{ background: needPanel ? panel : "transparent", borderRadius: 40 * k, padding: `${40 * k}px ${56 * k}px` }}>
             <Img data-zone="endcard" src={vfile(lock.file)} style={{ width: Math.min(zw * 0.8, 0.62 * L.W), display: "block" }} />

@@ -23,10 +23,15 @@ const CHECKS = [
   ["render_qa", ["out/final.mp4"], ["out/final.mp4", "plan.json", "accepted.json"], true],
 ];
 const run = readRun(dir).stages;
+// a heavy check is also rerun when the engine or the checks changed since it passed (a fix to the skill reaches every
+// video, LESSONS 64): the newest source file in these folders counts as one of its inputs
+const ENG = path.join(HERE, "..", "engine"), newestSrc = (() => { let m = 0; const walk = (d) => { for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+  const p = path.join(d, e.name); if (e.isDirectory()) { if (!/node_modules|public/.test(e.name)) walk(p); } else if (/\.(ts|tsx|mjs|json)$/.test(e.name)) m = Math.max(m, fs.statSync(p).mtimeMs); } };
+  for (const d of ["core", "world", "text", "looks", "cast", "animal"]) if (fs.existsSync(path.join(ENG, d))) walk(path.join(ENG, d)); walk(HERE); return m; })();
 let ran = 0;
 for (const [name, need, inputs, heavy] of CHECKS) {
   if (!need.every(has) || (heavy && args.includes("--light"))) continue;
-  const at = run[name]?.done ? Date.parse(run[name].at) : 0, newest = Math.max(0, ...inputs.filter(has).map((f) => fs.statSync(path.join(dir, f)).mtimeMs));
+  const at = run[name]?.done ? Date.parse(run[name].at) : 0, newest = Math.max(heavy ? newestSrc : 0, ...inputs.filter(has).map((f) => fs.statSync(path.join(dir, f)).mtimeMs));
   if (!args.includes("--fresh") && at && newest < at) { console.log(`${name}: PASS (kept, inputs unchanged)`); continue; }
   const r = spawnSync(process.execPath, [path.join(HERE, `${name}.mjs`), dir, ...(name === "render_qa" ? ["--sheets"] : [])], { encoding: "utf8" });
   const out = (r.stdout ?? "") + (r.stderr ?? ""), lines = out.split(/\r?\n/);

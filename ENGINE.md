@@ -41,7 +41,13 @@ and `examples/` holds three complete 9:16 videos. Frames count from 0. Keys are 
 | `text` | `title {small, big}`, `callout {lines, at or keys, off}` (offset from its anchor with a leader line), `chip {text}`, `endcard {name, claims, inworld}`, each with frames `a`, `b`. Sizes and spots scale by the short side and come from `engine/text/layout.json` per aspect |
 
 **Defaults built in (LESSONS):**
-- Motion blur only inside whip pans; lens blur maxCoC 5.
+- The polish baseline (`core/baseline.json`, applied by `core/polish.ts`, checked by `checks/polish_rules.mjs`): one
+  for every look. Contact occlusion scaled to the subject distance, lens blur 12 (10 to 24) focused on the nearest
+  subject, engage hero or person in view, the key light behind the cameras' shoulder per mood and place, tilt-shift
+  and haze on every set kind, grade and static grain clamped, motion blur only inside whip pans.
+- Seating (`world/seat.ts`): every solid and placed model rests on what is under it, rides what it rests in, and a
+  plant is draped over its pot's rim; the probe's interpenetration check (`core/overlap.ts`) proves it.
+- Held text is on whole pixels and still after its pop-in; caption font subsets load in a fixed order.
 - No floor ripple rings.
 - Fit: the camera dollies back, on a smoothed curve, whenever 2 or more actors in view would be cut.
 - A one-shot clip finishes before the next transition (it moves earlier, or speeds up to at most 1.6x).
@@ -87,8 +93,8 @@ pitch, `tiltShift` scales it).
 
 | Folder | Files |
 |---|---|
-| `core/` | `plan` (types, loader, keys, easing), `timeline` (shots, transitions), `actors` (positions from the plan), `camera` (keyed or computed framing, fit, glide and whip), `world` (lights per mood, sky, fog, wiring), `props`, `fx`, `marks`, `Video.tsx` (post chain, overlay, captions, audio), `assets` and `load` (CC0 kit and plan glTF with render holds), `sky`, `post2`, `lensblur`, `paint`, `layers`, `Probe.tsx` (doctor) |
-| `world/` | `keys` (types, easing, noise, SCALE), `registry` (nodes, child and moving nodes, ground and water lookups, anim poses), `height` (terrain heights), `terrain` (ground mesh and shader), `water`, `mats` (diorama surfaces), `canal`, `paths` (roads, rivers), `street` (pavements, kerbs, crossings), `product` (bench, products, decals), `town`, `vehicles` (and drive), `scatter` (forests, ridges, rocks, tufts), `build` (the set builder) |
+| `core/` | `polish` + `baseline.json` (the polish baseline), `overlap` (point-in-mesh, interpenetration), `plan` (types, loader, keys, easing), `timeline` (shots, transitions), `actors` (positions from the plan), `camera` (keyed or computed framing, fit, glide and whip), `world` (lights per mood, sky, fog, wiring), `props`, `fx`, `marks`, `Video.tsx` (post chain, overlay, captions, audio), `assets` and `load` (CC0 kit and plan glTF with render holds), `sky`, `post2`, `lensblur`, `paint`, `layers`, `Probe.tsx` (doctor) |
+| `world/` | `keys` (types, easing, noise, SCALE), `registry` (nodes, child and moving nodes, ground and water lookups, anim poses), `height` (terrain heights), `terrain` (ground mesh and shader), `water`, `mats` (diorama surfaces), `canal`, `paths` (roads, rivers), `street` (pavements, kerbs, crossings), `product` (bench, products, decals), `town`, `vehicles` (and drive), `scatter` (forests, ridges, rocks, tufts), `build` (the set builder), `seat` (seating, carrying, draping placed parts) |
 | `audio/` | `score.mjs` (free synthesised score and sfx) |
 | tools | `fetch.mjs` (free assets), `mix.mjs` (the audio mix), `render.mjs`, `encode.mjs`, `clean.mjs` (after stop 2), `brand.mjs` (story, identity, take) |
 | `text/` | `layout.json` (spots and sizes per aspect), `style` (layout, brand colours), `groups.mjs` (sense groups, show forms), `Overlay` (titles, callouts, chips), `EndCard`, `Captions` (word or phrase), `fonts` (brand fonts) |

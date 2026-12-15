@@ -18,6 +18,7 @@ const E = plan.engage ?? {}, dur = plan.frames / fps, unit = plan.set?.unit ?? 1
 const W = plan.words && fs.existsSync(path.join(dir, plan.words)) ? readJSON(path.join(dir, plan.words)) : [];
 const words = Array.isArray(W) ? W : W.words ?? [];
 const sec = (f) => (f / fps).toFixed(1);
+const BI = fs.existsSync(path.join(dir, "bi", "plan.json")) ? readJSON(path.join(dir, "bi", "plan.json")) : null; // a brand plan (BRAND-HOOK.md)
 
 if (plan.width !== 1080 || plan.height !== 1920) R.fail("frame", `the plan is ${plan.width}x${plan.height}`, "set width 1080 and height 1920: the skill makes 9:16 only");
 if (!E.hero) R.fail("engage.hero", "plan.engage names no hero", 'add "engage": { "hero": "<the product or subject id>", "size": <its height in m>, "turn": <frame of the turn> }');
@@ -79,7 +80,7 @@ let changes = 0;
 for (const x of info) {
   if (!x.A) { R.fail(`camera.${x.s.id}`, `shot ${x.s.id} has no cam.look, cam.frame or cam.place`, "give every shot a camera"); continue; }
   changes += 1 + (x.two ? 1 : 0);
-  const max = x.two ? 5 : 3.2;
+  const max = x.two ? 5 : BI ? 3 : 3.2; // brand-integration knowledge/SHOT-NOTES.md: no hold over 3 s with a brand
   if (x.len > max) R.fail(`long.${x.s.id}`, `shot ${x.s.id} holds one framing ${x.len.toFixed(1)} s (${sec(x.s.a)} to ${sec(x.s.b)} s; at most ${max} s${x.two ? " for a move that changes the framing" : ", or 5 s when the move changes distance or angle"})`, "split it at a phrase boundary into a new angle or distance, or push in or orbit through it so the framing changes");
   if (!x.moves) R.fail(`still.${x.s.id}`, `nothing visibly changes in shot ${x.s.id}: the camera travels under 10% and nothing keyed moves`, "add a push or drift (cam.frame or cam.place drift 0.15+, or a second cam.look row), or key the hero (plan.anim)");
 }
@@ -92,6 +93,16 @@ if (distinct < need) R.fail("framings", `${distinct} distinct framings for ${dur
 info.forEach((x, i) => { const p = info[i - 1]; if (p?.B && x.A && key(p.s, p.B) === key(x.s, x.A) && T[i - 1]?.kind !== "match") R.fail(`repeat.${x.s.id}`, `shot ${x.s.id} opens on the framing ${p.s.id} ended on (${key(x.s, x.A)})`, "change the angle or the distance across the cut, or make it a deliberate match cut (trans: \"match\")"); });
 const places = new Set(S.map((s) => s.place).filter(Boolean));
 if (dur >= 30 && places.size < 3) R.fail("places", `${places.size} place${places.size === 1 ? "" : "s"} for ${dur.toFixed(0)} s (at least 3 from 30 s: no single table for the whole video)`, "add settings the story passes through (a street, a second room, a close set on a bench) and name each shot's place");
+
+// ---- where the turn lands (ENGAGEMENT.md q36): 55 to 70% of the length unbranded; with a brand plan in bi/plan.json
+// brand-integration's window wins (35 to 55%, gated at 60%: knowledge/PRINCIPLES.md "Turn timing with a render skill")
+{ const bi = BI;
+  const tf = Number.isFinite(E.turn) ? E.turn : Number.isFinite(bi?.turn?.at_s) ? bi.turn.at_s * fps : null;
+  if (tf !== null) {
+    const at = tf / plan.frames, [lo, hi, gate] = bi ? [0.35, 0.55, 0.6] : [0.55, 0.7, null], pc = (v) => `${Math.round(v * 100)}%`;
+    if (gate && at > gate) R.fail("turn.late", `the turn lands at ${pc(at)} of the length (${sec(tf)} s); a brand video turns by ${pc(gate)}`, `move the turn to ${pc(lo)} to ${pc(hi)} (frames ${Math.round(lo * plan.frames)} to ${Math.round(hi * plan.frames)}): more viewers see the product work`);
+    else if (at < lo || at > hi) R.warn("turn.window", `the turn lands at ${pc(at)} of the length; the ${bi ? "brand" : "default"} window is ${pc(lo)} to ${pc(hi)}`);
+  } }
 
 // ---- the hero close-up at the turn ----
 if (E.hero) {

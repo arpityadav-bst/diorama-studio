@@ -14,7 +14,11 @@ export type AnimSpec = {
 type Surface = { c: XZ; h: XZ; yaw: number; top: number };
 type Water = { id: string; inside: (x: number, z: number) => boolean; level: Keyed };
 /** dyn: the node's world matrix at frame f from somewhere else (a decal on a moving prop, a harness on the animal) */
-type WNode = { obj: THREE.Object3D; p0: THREE.Vector3; q0: THREE.Quaternion; s0: THREE.Vector3; box: THREE.Box3; dyn?: (f: number) => THREE.Matrix4 | null };
+type WNode = { obj: THREE.Object3D; p0: THREE.Vector3; q0: THREE.Quaternion; s0: THREE.Vector3; box: THREE.Box3; dyn?: (f: number) => THREE.Matrix4 | null;
+  /** turns and scales happen about this point (node space; a part standing on its base tips about its base, LESSONS 61) */
+  pivot?: THREE.Vector3;
+  /** the rest spot the plan's position keys were written against (before world/seat.ts seated the node) */
+  a0?: THREE.Vector3 };
 
 export let terrainH: (x: number, z: number) => number = () => 0;
 export const setTerrain = (f: (x: number, z: number) => number) => { terrainH = f; };
@@ -73,6 +77,29 @@ export const registerChild = (id: string, obj: THREE.Object3D, parent: string) =
   n.dyn = (f) => nodeMatrix(parent, f).multiply(local);
 };
 export const registerDyn = (id: string, obj: THREE.Object3D, dyn: (f: number) => THREE.Matrix4 | null) => { register(id, obj); NODES.get(id)!.dyn = dyn; };
+export const setPivot = (id: string, p: THREE.Vector3) => { const n = NODES.get(id); if (n) n.pivot = p.clone(); };
+/** the node was moved at rest (seated): its rest pose follows, its box (node space) and the keys' reference stay */
+export const reseat = (id: string) => {
+  const n = NODES.get(id); if (!n) return;
+  if (!n.a0) n.a0 = n.p0.clone();
+  n.obj.updateMatrixWorld(true); n.obj.matrixWorld.decompose(n.p0, n.q0, n.s0);
+};
+/** the node now rides `parent` (it rests in or on it): its world matrix is the parent's at frame f times its rest offset */
+export const adopt = (id: string, parent: string) => {
+  const n = NODES.get(id), P = NODES.get(parent);
+  if (!n || !P || n.dyn || id === parent) return;
+  reseat(id);
+  P.obj.updateMatrixWorld(true);
+  const local = P.obj.matrixWorld.clone().invert().multiply(n.obj.matrixWorld);
+  n.dyn = (f) => nodeMatrix(parent, f).multiply(local);
+};
+/** a node's own turn, scale and keyed shift (relative to its rest, in its own space), about its pivot */
+const own = (n: WNode, s: Pose, shift: THREE.Vector3, yaw: number): THREE.Matrix4 => {
+  const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(s.pitch, yaw, s.roll, "YXZ")), k = new THREE.Vector3(s.scale, s.scale, s.scale);
+  const pv = n.pivot ?? new THREE.Vector3();
+  return new THREE.Matrix4().makeTranslation(shift.x + pv.x, shift.y + pv.y, shift.z + pv.z)
+    .multiply(new THREE.Matrix4().compose(new THREE.Vector3(), q, k)).multiply(new THREE.Matrix4().makeTranslation(-pv.x, -pv.y, -pv.z));
+};
 
 const UP = new THREE.Vector3(0, 1, 0);
 const along = (path: XZ[], u: number) => {
@@ -98,8 +125,9 @@ export const poseAt = (id: string, f: number, depth = 0): Pose => {
   }
   if (a.keys?.length) {
     const ax = a.axes ?? (a.path ? "u" : "xyz"), v = evalRows(a.keys, f, a.ease ?? "inout");
+    const off = n?.a0 ? n.p0.clone().sub(n.a0) : new THREE.Vector3(); // a seated node keeps its keyed moves, shifted with it
     [...ax].forEach((c, i) => {
-      if (c === "x") p.x = v[i]; else if (c === "y") p.y = v[i]; else if (c === "z") p.z = v[i];
+      if (c === "x") p.x = v[i] + off.x; else if (c === "y") p.y = v[i] + off.y; else if (c === "z") p.z = v[i] + off.z;
       else if (c === "r") yaw = (v[i] * Math.PI) / 180;
       else if (c === "p") pitch = (v[i] * Math.PI) / 180; else if (c === "k") roll = (v[i] * Math.PI) / 180;
       else if (c === "s") scale = v[i]; else if (c === "g") glow = v[i];
@@ -122,15 +150,20 @@ export const poseAt = (id: string, f: number, depth = 0): Pose => {
 export const nodeMatrix = (id: string, f: number, out = new THREE.Matrix4()): THREE.Matrix4 => {
   const n = NODES.get(id)!, dm = n.dyn?.(f);
   if (dm) {
-    // a node riding another (a lid, a screen, a decal): its own anim turns and scales it about its rest spot
+    // a node riding another (a lid, a screen, a decal, a plant in its pot): its own anim turns, scales and shifts it
+    // about its rest spot, in its own space (a keyed world shift at rest becomes a shift along the node's own axes)
     if (!animOf(id)) return out.copy(dm);
-    const s = poseAt(id, f), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(s.pitch, s.yaw ?? 0, s.roll, "YXZ"));
-    return out.copy(dm).multiply(new THREE.Matrix4().compose(new THREE.Vector3(), q, new THREE.Vector3(s.scale, s.scale, s.scale)));
+    const s = poseAt(id, f), d = s.p.clone().sub(n.p0).applyQuaternion(n.q0.clone().invert()).divide(n.s0);
+    return out.copy(dm).multiply(own(n, s, d, s.yaw ?? 0));
   }
   const s = poseAt(id, f);
   let q = s.yaw === null ? n.q0.clone() : new THREE.Quaternion().setFromAxisAngle(UP, s.yaw).multiply(n.q0);
-  if (s.pitch || s.roll) q = q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(s.pitch, 0, s.roll))); // about the node's own axes
-  return out.compose(s.p, q, n.s0.clone().multiplyScalar(s.scale));
+  if (!n.pivot) {
+    if (s.pitch || s.roll) q = q.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(s.pitch, 0, s.roll))); // about the node's own axes
+    return out.compose(s.p, q, n.s0.clone().multiplyScalar(s.scale));
+  }
+  // with a pivot: the rest turn, then the keyed pitch and roll and scale about the pivot (a fern tips about its base)
+  return out.compose(s.p, q, n.s0).multiply(own(n, { ...s, yaw: 0 }, new THREE.Vector3(), 0));
 };
 const visibleUp = (o: THREE.Object3D) => { for (let p: THREE.Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; };
 /** world box of a node at frame f (null when unknown or hidden) */

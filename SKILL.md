@@ -28,9 +28,9 @@ on a shared PC wrap them in its heavy lock.
    shot). Look at it once: subject clear, hero readable, text inside the frame. Fix the plan here, never after the
    render.
 7. **Checks.** `node checks/all.mjs videos/<slug>` (adds the scene probe) until PASS.
-8. **One render.** `node engine/render.mjs videos/<slug> video`, `node engine/encode.mjs videos/<slug> --phone`,
+8. **One render.** `node engine/render.mjs videos/<slug> video`, `node engine/encode.mjs videos/<slug>`,
    then `node checks/all.mjs videos/<slug>` (adds render QA).
-9. **Stop 2.** Give the user `out/final.mp4` and `out/phone.mp4` (under 28 MB), `cost.csv`'s total and anything in
+9. **Stop 2.** Give the user `out/final.mp4` (the one output), `cost.csv`'s total and anything in
    `accepted.json`, in a few lines. With a brand, add the review notes (Brand, step 4). Apply their notes from the
    step they touch. When they are happy, `node engine/clean.mjs videos/<slug>` frees the work files.
 
@@ -40,7 +40,10 @@ its inputs last changed is kept. A flag that is a deliberate choice goes into `v
 
 ## Hard rules
 
-- **9:16 only** (1080x1920): every plan, still, sheet and output is vertical.
+- **9:16 only** (1080x1920): every plan, still, sheet and output is vertical; nothing above 1080p.
+- **One output, light but crisp:** `out/final.mp4`, under 70 MB at any length and never pixelated (no phone or share
+  copies). encode.mjs caps the bitrate from the length and refuses below about 4 Mbps (split or shorten instead);
+  render_qa fails a file of 70 MB or more, any size but 1080x1920, or SSIM under 0.97 against the render master.
 - **No em dashes** (the long dash) anywhere: script, titles, captions, files.
 - **Every fact cited.** Every number, name and date said or shown has a Facts row with URLs and the date read; a
   brand's own claim may cite `bi/brief.json`. Quotes are word for word.
@@ -79,10 +82,14 @@ framed with `cam.frame.on`; fixed views use `cam.look`; a named prop at a set sp
 **Checks (steps 5 to 8).** brief_check (card, length, facts, claims, glyphs), vo_check (what is heard against the
 script; number words equal digits), engage_check (pace and camera, `ENGAGEMENT.md`), asset_check (licences, scale,
 budget), scene_probe (floating, overlaps, blocked or cut subjects, the lens, text safe areas, holds, stalls, the end
-card), render_qa (specs, loudness, black, frozen and unplanned cuts). Each FAIL line carries its fix.
+card, any two solid objects passing into each other, the post chain and light rig against the polish baseline),
+render_qa (specs, loudness, black, frozen and unplanned cuts, held text that moves). Each FAIL line carries its fix.
+After a change to the engine or the checks, all.mjs reruns the two heavy checks.
 
 **Looks.** `diorama` (default): a garden-scale miniature world with low sun moods. `sculpted`: code-built solid
-props with weathered surfaces. Moods: day, heat, dusk, night and the look's own. Captions: phrase style, the spoken
+props with weathered surfaces. Both inherit one polish baseline (`engine/core/baseline.json`, the tank video's light,
+contact occlusion, depth of field, bloom, grade, grain, haze, tilt-shift; blur only on whips): `plan.polish` tunes it
+inside its ranges, never below. Every placed prop is seated on what is under it and rides what it rests in. Moods: day, heat, dusk, night and the look's own. Captions: phrase style, the spoken
 word highlighted, the Script's `show` form on screen. The Labrador (optional, the user's own Fab download, steps in
 `config/animals.json`): acts `loco`, `stop`, `look`, `lieDown`, `getUp`, `lie`, `curl`, `clip`, `calm`.
 
@@ -92,18 +99,18 @@ When the user names a brand, brand-integration's work folder is `videos/<slug>/b
 1. **Brand brief.** brand-integration step 1 writes `bi/brief.json` (brand, provable claims, identity). With it
    present, brief_check checks the claims and the naming.
 2. **Story first.** The card's `want`, `stakes` and `turn` rows: the story stands before the brand enters, and the
-   product **visibly causes the turn** (the water window drains while the fern stands). **The one naming rule: the
-   voice never announces the brand.** A label, the product's face (a decal), a title bar or the end card carries
-   the name, no person needed. The voice may name it only inside a line about what is seen ("the water line in the
-   Fernleaf window"), never as a tag line, alone, or in the first or last line, and never making a claim that is not
-   a `provable_claims` line word for word.
+   product **visibly causes the turn** (the water window drains while the fern stands). Naming the brand follows
+   one shared rule, kept in one place so the copies cannot drift: brand-integration's `knowledge/PRINCIPLES.md`,
+   section "The narrator and the name". brief_check applies it. With a brand the turn lands at 35 to 55% of the
+   length (gated at 60%, ENGAGEMENT.md q36).
 3. **After the plan:** `node engine/brand.mjs videos/<slug> identity bi/brief.json` (colours, fonts, supplied
    logos; no logo file means the name in type) and `node engine/brand.mjs videos/<slug> take` (the in-world end
    card: the name and at most 2 provable claims, after the last caption, held 2.5 s).
 4. **Review notes, once, at the end.** `node engine/brand.mjs videos/<slug> review` writes a neutral pack (no brand
    in any path). Give it to one fresh agent as seat C (the blind viewer) and the video, brief and plan to another as
    seat D (marketing), per brand-integration's `reviews/REVIEWS.md`; `brand.mjs videos/<slug> verdict` prints their
-   gate answers. Their answers are **notes for the colleague**, handed over at stop 2: not a gate, no fix loop.
+   gate answers. They run once, with one fix round on their notes, and then the result is reported to the user, at
+   stop 2. No second round.
 
 A colleague who wants brand-integration's full integration plan can still run `brand.mjs story` (writes
 `bi/story-in.md`), its steps 2 and 3, `brand.mjs retime <plan>` after the voice and `brand.mjs take <plan>`.

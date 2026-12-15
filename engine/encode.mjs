@@ -1,23 +1,24 @@
-// Delivery files from work/raw.mp4 (captions are already drawn by the Remotion component: one caption path, TXT-05).
-//   node encode.mjs <videoDir> [--out <dir>] [--share-mb 45] [--only final|share|srt]
-// final.mp4: x264 CRF 19, preset medium, tune animation, the mix muxed in (RND-04). Preset slow took 3x the render
-// for under 4% smaller files (DRYRUN-3 row 17); --share-only skips the master when only a chat copy is needed.
-// share.mp4: two-pass x265 (preset medium) tagged hvc1 (plays on phones and in Safari), sized under --share-mb.
-// --share-name renames it; --phone also writes phone.mp4 (under 28 MB, for a phone) and keeps share.mp4.
+// The one delivery file from work/raw.mp4 (captions are already drawn by the Remotion component: one caption path, TXT-05).
+//   node encode.mjs <videoDir> [--out <dir>] [--only final|srt]
+// final.mp4 is the only video output (Appy, 2026-12-15: no phone or share copies, one encode per video):
+// x264 CRF 19, preset medium, tune animation, the mix muxed in (RND-04), portrait 1080x1920 (nothing above 1080p), with
+// a VBV cap from the length so it lands under 70 MB (delivery.mjs): short videos stay at CRF quality, long ones are
+// capped, and a cap under about 4 Mbps (pixelation at 1080x1920) stops the encode with "split or shorten" instead of
+// shipping a starved file. Preset slow took 3x the render for under 4% smaller files (DRYRUN-3 row 17).
 // captions.srt: from words.json, phrase groups as in the video (TXT-08).
 // Audio is always mapped explicitly (-map 0:v:0 -map 1:a:0) and cut to the picture's length (RND-07).
 // ffmpeg is a heavy job: one encode at a time on the machine.
 import fs from "fs";
-import os from "os";
 import path from "path";
 import { spawnSync } from "child_process";
 import { stage } from "./runstate.mjs";
 import { groupWords } from "./text/groups.mjs";
+import { DELIVERY, finalCapKbps } from "./delivery.mjs";
 
 const args = process.argv.slice(2);
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
 const dir = path.resolve(args[0] ?? "");
-if (!args[0] || !fs.existsSync(path.join(dir, "plan.json"))) { console.log("usage: node encode.mjs <videoDir> [--out dir] [--share-mb 45]"); process.exit(2); }
+if (!args[0] || !fs.existsSync(path.join(dir, "plan.json"))) { console.log("usage: node encode.mjs <videoDir> [--out dir] [--only final|srt]"); process.exit(2); }
 const plan = JSON.parse(fs.readFileSync(path.join(dir, "plan.json"), "utf8"));
 const raw = path.join(dir, "work", "raw.mp4"), out = path.resolve(opt("--out", path.join(dir, "out"))), only = opt("--only");
 const audio = plan.audio ? path.join(dir, plan.audio) : null;
@@ -30,28 +31,16 @@ const inputs = audio ? ["-i", raw, "-i", audio, "-map", "0:v:0", "-map", "1:a:0"
 const aac = (k) => (audio ? ["-af", "alimiter=limit=0.84:level=false:attack=1:release=50", "-c:a", "aac", "-b:a", `${k}k`, "-ar", "48000"] : []);
 const done = {};
 
-if ((!only || only === "final") && !args.includes("--share-only")) {
-  const f = path.join(out, "final.mp4");
-  ff([...inputs, "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-tune", "animation", "-pix_fmt", "yuv420p", ...aac(192), ...T, "-movflags", "+faststart", f]);
+if (!only || only === "final") {
+  const f = path.join(out, "final.mp4"), cap = finalCapKbps(dur);
+  if (plan.width !== DELIVERY.width || plan.height !== DELIVERY.height) { console.error(`FAIL: the plan is ${plan.width}x${plan.height}; every video is portrait ${DELIVERY.width}x${DELIVERY.height}`); process.exit(1); }
+  if (cap < DELIVERY.minKbps) { console.error(`FAIL: ${dur.toFixed(0)} s needs ${cap} kbps to stay under ${DELIVERY.finalMB} MB, below the ${DELIVERY.minKbps} kbps where 1080x1920 pixelates: split the video into parts or shorten it`); process.exit(1); }
+  ff([...inputs, "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-tune", "animation", "-maxrate", `${cap}k`, "-bufsize", `${cap * 2}k`, "-pix_fmt", "yuv420p", ...aac(DELIVERY.audioKbps), ...T, "-movflags", "+faststart", f]);
   done.final = `${mb(f)} MB`;
   console.log(`final.mp4 ${done.final}`);
 }
-// --phone adds out/phone.mp4 (under 28 MB) next to share.mp4 instead of replacing it (DRYRUN-4 row 17)
-const shares = [[opt("--share-name", "share.mp4"), Number(opt("--share-mb", "45"))], ...(args.includes("--phone") ? [["phone.mp4", 28]] : [])];
-const master = path.join(out, "final.mp4");
-if (!only || only === "share") for (const [name, target] of shares) {
-  const f = path.join(out, name);
-  // a master already under the limit is the share copy (DRYRUN-5 row 19: a size-targeted encode came out larger)
-  if (fs.existsSync(master) && fs.statSync(master).size < target * 1048576 * 0.97) { fs.copyFileSync(master, f); done[name === "share.mp4" ? "share" : name] = `${mb(f)} MB`; console.log(`${name} ${mb(f)} MB (the master, already under ${target} MB)`); continue; }
-  const kbps = Math.floor(((target * 8 * 1024 * 0.94) / dur) - (audio ? 128 : 0));
-  const log = `ds-x265-${process.pid}`; // relative, in out/: a drive colon would break the x265-params list
-  const v = ["-c:v", "libx265", "-preset", "medium", "-b:v", `${kbps}k`, "-tag:v", "hvc1", "-pix_fmt", "yuv420p"];
-  ff(["-i", raw, "-map", "0:v:0", ...v, "-x265-params", `pass=1:stats=${log}.log:log-level=error`, "-an", ...T, "-f", "mp4", os.platform() === "win32" ? "NUL" : "/dev/null"], out);
-  ff([...inputs, ...v, "-x265-params", `pass=2:stats=${log}.log:log-level=error`, ...aac(128), ...T, "-movflags", "+faststart", f], out);
-  for (const x of fs.readdirSync(out)) if (x.startsWith(log)) fs.rmSync(path.join(out, x), { force: true });
-  done[name === "share.mp4" ? "share" : name] = `${mb(f)} MB`;
-  console.log(`${path.basename(f)} ${mb(f)} MB (target under ${target} MB, ${kbps} kbps)`);
-}
+// copies from earlier versions of the skill are removed: final.mp4 is the deliverable
+for (const old of ["phone.mp4", "share.mp4"]) fs.rmSync(path.join(out, old), { force: true });
 if ((!only || only === "srt") && plan.words) {
   const j = JSON.parse(fs.readFileSync(path.join(dir, plan.words), "utf8")), W = Array.isArray(j) ? j : j.words;
   const ts = (s) => { const ms = Math.round(s * 1000), h = Math.floor(ms / 3600000), m = Math.floor(ms / 60000) % 60, x = Math.floor(ms / 1000) % 60; return `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(x).padStart(2, "0")},${String(ms % 1000).padStart(3, "0")}`; };

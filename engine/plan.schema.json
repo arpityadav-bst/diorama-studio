@@ -477,6 +477,10 @@
           },
           "pivot": {
             "$ref": "#/$defs/v3"
+          },
+          "seat": {
+            "type": "boolean",
+            "description": "false leaves the part exactly at `at`; by default it is seated on what is under it, carried by what it rests in, and a plant is draped over its pot's rim (world/seat.ts)"
           }
         }
       }

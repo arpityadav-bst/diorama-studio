@@ -2,8 +2,9 @@
 
 A Claude Code skill that makes short narrated videos in a miniature 3D "diorama" look. You ask Claude for
 "a 40 s video about <topic>, diorama look" (always portrait, 9:16); it researches the topic, shows you one brief card to approve, then
-writes the script, records the voice, builds and renders the scene, checks every frame, and hands you two files:
-a master MP4 and a smaller copy for chat apps.
+writes the script, records the voice, builds and renders the scene, checks every frame, and hands you one file:
+`out/final.mp4`, portrait 1080x1920, under 70 MB at any length and never pixelated (light enough for any chat app).
+A video too long to stay crisp under 70 MB (over about 2 minutes) is split into parts.
 
 It runs on your own PC: Remotion and three.js for the picture, fal (your own key) for voice, music and sound.
 A typical 40 s video costs about 0.10 USD in fal calls (voice and a transcript check) and about 15 to 20 minutes of agent time; the skill stops at 5 USD unless you say otherwise. It also needs about 20 GB of free disk.

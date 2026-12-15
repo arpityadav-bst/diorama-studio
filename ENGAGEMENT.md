@@ -86,6 +86,9 @@ turn, so the checks can find them.
 35. **Is the pace fast-slow-fast?** Default: quick cuts in the hook (1 to 2 s), longer moves in the middle (3 to
     5 s), quick again into the turn, one held beat (2 s) on the payoff.
 36. **Is the turn at 55 to 70% of the length?** Default: the turn lands there; the setup never runs past 40%.
+    With a brand (a plan in `videos/<slug>/bi/`), brand-integration's window wins: 35 to 55%, gated at 60%, so
+    more viewers see the product work (its `knowledge/PRINCIPLES.md`, "Turn timing with a render skill").
+    engage_check warns outside the window that applies and fails a brand turn after 60%.
 
 ## Sound
 

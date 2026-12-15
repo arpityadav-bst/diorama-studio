@@ -7,6 +7,8 @@ import fs from "fs";
 import path from "path";
 import { reporter, readJSON } from "./lib.mjs";
 import { rules } from "./probe_rules.mjs";
+import { overlapRules } from "./overlap_rules.mjs";
+import { polishRules } from "./polish_rules.mjs";
 
 const args = process.argv.slice(2), dir = path.resolve(args[0] ?? "");
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -25,7 +27,7 @@ else {
   await renderFrames({
     serveUrl: B.serveUrl, composition: B.composition, inputProps: B.inputProps, chromiumOptions: B.chromiumOptions, concurrency: B.concurrency,
     imageFormat: "none", outputDir: null, everyNthFrame: step, frameRange, onStart: () => {}, onFrameUpdate: () => {},
-    logLevel: "error", onBrowserLog: (l) => { if (/^D(SCAN|SEGS|SCALE|S_CUT|S_MISS) /.test(l.text)) lines.push(l.text); },
+    logLevel: "error", onBrowserLog: (l) => { if (/^D(SCAN|SEGS|SCALE|POST|S_CUT|S_MISS) /.test(l.text)) lines.push(l.text); },
     timeoutInMilliseconds: 240000,
   });
   B.cleanup();
@@ -43,4 +45,6 @@ plan._cuts = from && fs.existsSync(path.join(dir, "work", "cuts.json")) ? readJS
 for (const l of lines.filter((x) => x.startsWith("DS_MISS ")).slice(0, 5)) { const [, f, what] = l.split(" "); R.fail(`missing.${what}`, `frame ${f} was drawn without ${what}`, "a decal host id or file is wrong, or a model failed to load: check the page errors above"); }
 if (!frames.length) { R.fail("scan", "the probe logged no frames", "check that the plan renders: node engine/render.mjs <videoDir> stills 0"); R.end(); }
 const n = rules(plan, frames, segs, step, R, scale);
+overlapRules(plan, frames, R); // mesh interpenetration (LESSONS 60)
+polishRules(plan, lines.filter((l) => l.startsWith("DPOST ")).map((l) => JSON.parse(l.slice(6)))[0] ?? null, R); // the polish baseline (LESSONS 62)
 R.end(`${frames.length} frames sampled every ${step} in ${((Date.now() - t0) / 1000).toFixed(0)} s, ${n} checks`);

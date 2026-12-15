@@ -14,6 +14,7 @@ import { buildBench, buildProducts } from "./product";
 import { PLAN } from "../core/plan";
 import { makeHeight, peakOf, Flat, HeightImage } from "./height";
 import { resetWorld, setTerrain, terrainH, groundAt, register } from "./registry";
+import { placeable, resetSeats } from "./seat";
 import { terrainMesh } from "./terrain";
 import { waterBody } from "./water";
 import { buildCanal, canalFlats } from "./canal";
@@ -81,7 +82,7 @@ const build = (root: THREE.Object3D, S: WorldSpec, img?: HeightImage) => {
       });
       const [x, y, z] = M.at;
       o.position.set(x, M.ground ? groundAt(x, z) + y : y, z); o.rotation.y = ((M.yaw ?? 0) * Math.PI) / 180; o.scale.setScalar(M.scale ?? 1);
-      o.name = M.id; root.add(o); register(M.id, o);
+      o.name = M.id; root.add(o); register(M.id, o); placeable(o, M.id, o.position.y, M.id, (M as { seat?: boolean }).seat !== false);
     });
   }
   const focus = focusBox(S), keepAll = [...keep, ...roomBoxes(S.rooms ?? []), ...(S.buildings ?? []).map((b) => [b.at[0] - b.size[0], b.at[0] + b.size[0], b.at[1] - b.size[1], b.at[1] + b.size[1]] as Box4)];
@@ -91,7 +92,7 @@ const build = (root: THREE.Object3D, S: WorldSpec, img?: HeightImage) => {
 };
 
 export const buildWorld = (root: THREE.Object3D, S: WorldSpec) => {
-  resetWorld();
+  resetWorld(); resetSeats();
   SCALE.unit = S.unit ?? 1; SCALE.fac = LEGACY_M / SCALE.unit;
   const size = Math.max(...(S.terrain?.size ?? [120, 120]));
   WORLD = { size, tilt: S.tiltShift ?? 1, haze: S.haze };

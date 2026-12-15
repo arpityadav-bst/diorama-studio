@@ -62,7 +62,7 @@ export type Plan = {
 /** at/size/hold: the brand shot note (screen spot, share of the frame height, seconds); label: a readable label
  *  (min defaults to 0.15 of the height); words: the shots are the ones under these spoken words */
 export type SubjectSpec = { pass?: boolean; id: string; min?: number; max?: number; shots?: string[]; at?: [number, number]; size?: number; hold?: number; label?: boolean; words?: string[] };
-export type SolidSpec = { glb: string; part?: string; at: V3; yaw?: number; scale?: number; color?: string; id?: string; pivot?: V3 };
+export type SolidSpec = { glb: string; part?: string; at: V3; yaw?: number; scale?: number; color?: string; id?: string; pivot?: V3; seat?: boolean };
 /** a decal (logo or label, SVG or PNG) on any node: offset and size in that node's own units, facing +z unless yaw/pitch */
 export type DecalSpec = { id: string; file: string; on: string; at?: V3; size: [number, number]; yaw?: number; pitch?: number; glow?: number; crop?: number[]; cover?: number[][] };
 /** a prop attached to the animal (a bone), a cast member or a node: kind harness | lead, or a glTF file */

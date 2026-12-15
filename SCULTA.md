@@ -37,7 +37,8 @@ The part's name picks the weathered shader: `wood_`, `st_` (galvanised steel), `
 | `at` | metres in the world: where the part's own origin (its base centre) lands. Each part keeps its height; its x and z are reset to `at`. |
 | `yaw` | **radians** about the vertical (0.3 is about 17 degrees). `scale` multiplies the part. |
 | Heights | a room's floor top is the room's `y` (0.1); a desk top is floor + 0.75; a `bench` top is its `top`; a pot's soil sits on the pot's own height. |
-| `id` | makes the part a node: `anim` moves it (`y` up and down, `r` `p` `k` turns about its own centre), cameras frame it, `subjects` judges it. |
+| `id` | makes the part a node: `anim` moves it (`y` up and down; `r` turns it about its own vertical axis; `p` `k` tip it and `s` scales it about its base when it is modelled standing on its base, else about its own centre), cameras frame it, `subjects` judges it. |
+| Seating | every part is seated once the models load (world/seat.ts): sunk into what is under it, it rises onto it; floating up to 3 cm, it is lowered; a plant (fern, frond, leaf, flower, vine, grass, cloth, rope) still passing through its pot is bent up over the rim, with the clearance its `p` or `k` keys need. A part resting in another rides it (lower, tip or move the pot and the soil and fern follow). Parts with `x` `y` `z` keys keep their keyed path (a water bar sliding in its window); `"seat": false` leaves a part exactly at `at`. scene_probe fails any two solids that still pass into each other. |
 | Children | anim on a child node counts for its parent's checks (static hero, stall, the name beat) when its id starts with `<parent id>_`: `greenpot_water` belongs to `greenpot`. |
 | Ground | a file used only as parts needs no ground: each part is placed by its own `at` (asset_check skips it). |
 

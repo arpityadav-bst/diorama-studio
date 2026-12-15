@@ -76,12 +76,20 @@ export const buildRooms = (root: THREE.Object3D, list: RoomSpec[], fps: number) 
     register(R.id, g);
     for (const n of [`${R.id}_night`, `${R.id}_day`]) { const o = g.getObjectByName(n); if (o) register(n, o); }
     addSurface([R.at[0] + Math.sin(yaw) * ap / 2, R.at[1] + Math.cos(yaw) * ap / 2], [w / 2 + T, (d + ap) / 2], yaw, y);
-    (R.items ?? []).forEach((I, k) => {
+    // tables first, so a lamp, monitor or laptop with no `h` stands on the table under it, never inside it (LESSONS 60)
+    const tops: [number, number, number, number, number, number][] = [], items = (R.items ?? []).map((I, k) => [I, k] as [RoomItem, number]);
+    items.sort((p, q) => Number(q[0].kind === "desk") - Number(p[0].kind === "desk"));
+    items.forEach(([I, k]) => {
       const id = I.id ?? `${R.id}_${I.kind}${k}`, B = furniture(I, id, fps), [lx, lz] = I.at;
-      B.obj.position.set(lx, y + (I.h ?? 0), lz);
+      const on = I.h === undefined && /lamp|monitor|laptop/.test(I.kind) ? tops.find(([cx, cz, hx, hz, ty]) => {
+        const dx = lx - cx, dz = lz - cz, c = Math.cos(ty), n = Math.sin(ty);
+        return Math.abs(dx * c - dz * n) <= hx && Math.abs(dx * n + dz * c) <= hz;
+      }) : undefined;
+      B.obj.position.set(lx, y + (I.h ?? (on ? on[5] : 0)), lz);
       B.obj.rotation.y = ((I.yaw ?? 0) * Math.PI) / 180; g.add(B.obj); g.updateMatrixWorld(true);
       register(id, B.obj);
       for (const [pid, o] of B.parts ?? []) register(pid, o);
+      if (B.tops) tops.push([lx, lz, B.tops[0], B.tops[1], ((I.yaw ?? 0) * Math.PI) / 180, B.obj.position.y - y + B.tops[2]]);
       if (B.tops) { const [hx, hz, top] = B.tops, wp = new THREE.Vector3(lx, 0, lz).applyMatrix4(g.matrixWorld); addSurface([wp.x, wp.z], [hx, hz], yaw + ((I.yaw ?? 0) * Math.PI) / 180, B.obj.position.y + top); }
       if (B.update) ups.push(B.update);
     });

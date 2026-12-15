@@ -12,7 +12,8 @@ import * as THREE from "three";
 import { glb } from "../../core/load";
 import { PLAN, vfile } from "../../core/plan";
 import { W, addEdge, worn } from "./wear";
-import { register } from "../../world/registry";
+import { register, setPivot } from "../../world/registry";
+import { placeable } from "../../world/seat";
 
 const wearFor = (name: string, col: string): THREE.Material => {
   if (name.startsWith("wood_")) return W.wood(col, 0.2);
@@ -37,7 +38,12 @@ export const buildSolids = (root: THREE.Object3D) => {
       // hand has an off-centre box, and spinning it about the box centre wobbles), else the box centre (a part baked
       // in place)
       const bb = new THREE.Box3().setFromObject(obj), c = s.pivot ? new THREE.Vector3(...s.pivot) : bb.getCenter(new THREE.Vector3());
-      if (!s.pivot && bb.min.x < 0 && bb.max.x > 0 && bb.min.z < 0 && bb.max.z > 0) { c.x = obj.position.x; c.z = obj.position.z; }
+      const around = !s.pivot && bb.min.x < 0 && bb.max.x > 0 && bb.min.z < 0 && bb.max.z > 0;
+      if (around) { c.x = obj.position.x; c.z = obj.position.z; }
+      // a part modelled standing on its base tips and scales about that base, never its box centre (a fern swaying
+      // about its middle swung its stems through the pot: LESSONS 61); one modelled around its origin turns about it
+      const h = bb.max.y - bb.min.y, y0 = obj.position.y, centred = bb.min.y < y0 - 0.1 * h && bb.max.y > y0 + 0.1 * h;
+      const turn = s.pivot ? null : around ? new THREE.Vector3(0, (centred ? y0 : bb.min.y) - c.y, 0) : null;
       if (s.id) obj.position.sub(c); // the part now turns about its own centre
       obj.traverse((o) => {
         const m = o as THREE.Mesh;
@@ -53,7 +59,8 @@ export const buildSolids = (root: THREE.Object3D) => {
       holder.position.set(...s.at);
       if (s.id) holder.position.add(c.clone().applyEuler(holder.rotation).multiplyScalar(s.scale ?? 1));
       root.add(holder);
-      if (s.id) { holder.name = s.id; register(s.id, holder); }
+      if (s.id) { holder.name = s.id; register(s.id, holder); if (turn) setPivot(s.id, turn); }
+      placeable(holder, s.part ?? s.glb, s.at[1], s.id, s.seat !== false);
     });
   }
 };

@@ -3,7 +3,7 @@
 //        from words.json (each beat's spoken words in order), the moments (anchor, turn, first name, payoff, echo) moved
 //        with their beat, first_named on the spoken brand name, the end card after the last caption. Rerun check_plan.
 //   node engine/brand.mjs <videoDir> review    a neutral review pack for the blind viewer (seat C) in the temp folder,
-//        no brand in any path: video.mp4 (the phone copy), sheet.jpg (one frame a second, numbered), text.txt (the
+//        no brand in any path: video.mp4 (a copy of final.mp4), sheet.jpg (one frame a second, numbered), text.txt (the
 //        voice-over and on-screen text in order). Prints the folder. It runs ffmpeg: on our PCs, under the heavy lock.
 //   node engine/brand.mjs <videoDir> verdict   reads bi/review/review_viewer.json and review_marketing.json and prints
 //        each gate question's expected and actual answer, and any answer that calls it an ad, before check_plan runs.
@@ -47,7 +47,7 @@ export const run = (dir, cmd, file) => {
   }
 
   if (cmd === "review") {
-    const vid = ["out/phone.mp4", "out/share.mp4", "out/final.mp4"].map(A).find((p) => fs.existsSync(p));
+    const vid = ["out/final.mp4"].map(A).find((p) => fs.existsSync(p));
     if (!vid) fail("no rendered video", "render and encode first (steps 9 and 10)");
     const out = path.join(os.tmpdir(), `ds-review-${crypto.createHash("sha1").update(dir).digest("hex").slice(0, 8)}`);
     fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });

@@ -40,7 +40,8 @@
   "videos/**",
   ".scratch/**",
   "engine/.rtmp/**",
-  "BRAND-HOOK.md"
+  "BRAND-HOOK.md",
+  "COVERAGE.md"
  ],
  "skipDirs": [
   "node_modules",
