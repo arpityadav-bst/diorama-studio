@@ -1,0 +1,798 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "diorama-studio/plan.schema.json",
+  "title": "diorama-studio video plan",
+  "description": "One video as data. Frames are composition frames from 0. Keys are [frame, ...values] rows sorted by frame. Paths are relative to the video folder, except user/... (per-user licensed files) and assets/... (engine kit).",
+  "type": "object",
+  "required": [
+    "version",
+    "slug",
+    "fps",
+    "width",
+    "height",
+    "frames",
+    "look",
+    "moods",
+    "shots"
+  ],
+  "$defs": {
+    "key": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2
+    },
+    "keys": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/key"
+      }
+    },
+    "span": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    },
+    "spans": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/span"
+      }
+    },
+    "v3": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 3,
+      "maxItems": 3
+    },
+    "window": {
+      "type": "array",
+      "items": {
+        "type": "number"
+      },
+      "minItems": 2,
+      "maxItems": 2
+    }
+  },
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "slug": {
+      "type": "string"
+    },
+    "fps": {
+      "type": "number"
+    },
+    "width": {
+      "type": "integer",
+      "const": 1080
+    },
+    "height": {
+      "type": "integer",
+      "const": 1920
+    },
+    "frames": {
+      "type": "integer"
+    },
+    "look": {
+      "enum": [
+        "diorama",
+        "sculpted"
+      ]
+    },
+    "audio": {
+      "type": "string",
+      "description": "final mix, e.g. audio/mix.wav"
+    },
+    "words": {
+      "type": "string",
+      "description": "words.json: [{w, s, e, g?}] in seconds, or {words: [...]}"
+    },
+    "captions": {
+      "type": "object",
+      "properties": {
+        "style": {
+          "enum": [
+            "word",
+            "phrase"
+          ]
+        },
+        "top": {
+          "type": "number"
+        },
+        "size": {
+          "type": "number"
+        }
+      }
+    },
+    "moods": {
+      "type": "object",
+      "description": "mood name -> preset (day, wind, heat, rain, frost, dusk, night, snow, warm; sculpted adds wheatbelt) plus overrides",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "preset"
+        ],
+        "properties": {
+          "preset": {
+            "type": "string"
+          },
+          "sunEl": {
+            "type": "number"
+          },
+          "sunAz": {
+            "type": "number"
+          }
+        }
+      }
+    },
+    "shots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "a",
+          "b",
+          "mood"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "a": {
+            "type": "integer"
+          },
+          "b": {
+            "type": "integer",
+            "description": "end, exclusive"
+          },
+          "mood": {
+            "type": "string"
+          },
+          "place": {
+            "type": "string",
+            "description": "where the shot happens (a room id or any name); a change of place between shots is a hard cut"
+          },
+          "trans": {
+            "enum": [
+              "glide",
+              "whip",
+              "cut",
+              "push",
+              "match"
+            ],
+            "description": "how this shot is entered; default cut on a place change, whip on a mood change, else glide (a glide through a wall becomes a cut); push = a fast push-in on the shot before into a cut; match = a cut between framings that line up"
+          },
+          "h": {
+            "type": "number"
+          },
+          "cam": {
+            "type": "object",
+            "properties": {
+              "keys": {
+                "$ref": "#/$defs/keys",
+                "description": "[f, px, py, pz, qx, qy, qz, qw, fovDeg]"
+              },
+              "look": {
+                "$ref": "#/$defs/keys",
+                "description": "[f, eyeX, eyeY, eyeZ, targetX, targetY, targetZ, fovDeg], eased by cam.ease"
+              },
+              "ease": {
+                "enum": [
+                  "inout",
+                  "linear",
+                  "in",
+                  "out",
+                  "smooth",
+                  "step"
+                ]
+              },
+              "frame": {
+                "type": "object",
+                "required": [
+                  "yaw",
+                  "pitch"
+                ],
+                "description": "computed framing on the union of actors and world nodes in `on` (the ship, a mule), followed every frame",
+                "properties": {
+                  "on": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "pitch": {
+                    "type": "number"
+                  },
+                  "fov": {
+                    "type": "number"
+                  },
+                  "fill": {
+                    "type": "number"
+                  },
+                  "lift": {
+                    "type": "number"
+                  },
+                  "drift": {
+                    "type": "number",
+                    "description": "slow push-in share over the shot, default 0.06"
+                  }
+                }
+              },
+              "tweak": {
+                "type": "object",
+                "properties": {
+                  "back": {
+                    "type": "number"
+                  },
+                  "up": {
+                    "type": "number"
+                  },
+                  "tilt": {
+                    "type": "number"
+                  },
+                  "fov": {
+                    "type": "number"
+                  },
+                  "side": {
+                    "type": "number"
+                  }
+                }
+              },
+              "fit": {
+                "description": "default on: dolly back so 2+ actors in view are whole",
+                "oneOf": [
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "margin": {
+                        "type": "number"
+                      },
+                      "max": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                ]
+              },
+              "place": {
+                "type": "object",
+                "required": [
+                  "on",
+                  "yaw",
+                  "pitch"
+                ],
+                "description": "node `on` at screen spot `at` [x,y] 0..1, `size` of the frame height",
+                "properties": {
+                  "on": {
+                    "type": "string"
+                  },
+                  "at": {
+                    "type": "array",
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "size": {
+                    "type": "number"
+                  },
+                  "yaw": {
+                    "type": "number"
+                  },
+                  "pitch": {
+                    "type": "number"
+                  },
+                  "fov": {
+                    "type": "number"
+                  },
+                  "drift": {
+                    "type": "number"
+                  }
+                }
+              },
+              "match": {
+                "enum": [
+                  "first"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "trans": {
+      "type": "object",
+      "properties": {
+        "glideH": {
+          "type": "number"
+        },
+        "whipH": {
+          "type": "number"
+        },
+        "long": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "set": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "description": "kind world (any topic, ENGINE.md World sets): seed, terrain {size, center, res, base, noise, hills, mountains, ranges, flats, heightfield, tints, snowline, rockline, shoreY}, water [{id, box|poly, level, carve, carveBox, depth, shore, wobble}], canals [{id, path, width, wall, tops, floors, levels, gates}], rivers, roads, buildings, towns, vehicles [{id, kind, length, at, yaw}], forests [{area, n, kind, mask}], models [{id, file, at, yaw, scale, surface, ground}], keepOut, near, horizon, haze, tiltShift. kind garden: seed, lawn [tintA, tintB], rings [[x0,z0,x1,z1,n]], houses [[x,z,yaw]], near {area, keepOut, minX, tufts, stones, stoneEdge}, models [[id,x,y,z,yaw,scale]], ridge World also: unit (metres per world unit, default 1), pavements, crossings, products, bench, rooms [{id, at, yaw, size [w,d,h], y, wall, floor, apron, window {wall, at, size, sill, night}, items [{kind desk|chair|pc|monitor|laptop|lamp|bed, id, at [x,z], yaw, h, ui {kind work|idle|done, a, b, rows, color, ground}, light}]}]; models take tint; vehicles take drive [{from,to,a,b}]."
+    },
+    "anim": {
+      "type": "object",
+      "description": "node id (world vehicle, building, model, or a glTF node) -> {keys [[f, ...axes]], axes xyz|xz|y|r|u, ease, path [[x,z]...], face, float (water level + offset), snap (ground + offset), follow id, offset [x,y,z], vis [[a,b]]}",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "subjects": {
+      "type": "array",
+      "description": "nodes scene_probe holds in frame and to size: [{id, min, max, shots}]",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "min": {
+            "type": "number"
+          },
+          "max": {
+            "type": "number"
+          },
+          "shots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "at": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "size": {
+            "type": "number"
+          },
+          "hold": {
+            "type": "number"
+          },
+          "label": {
+            "type": "boolean"
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "props": {
+      "type": "object",
+      "required": [
+        "file"
+      ],
+      "properties": {
+        "file": {
+          "type": "string"
+        },
+        "hide": {
+          "type": "string",
+          "description": "regex of node names to hide"
+        },
+        "mats": {
+          "type": "object",
+          "description": "material name -> [\"scan\", scanId, tint, opts] or [\"plain\", colour, opts]"
+        },
+        "tracks": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/keys"
+          },
+          "description": "node -> step rows [f, 12 matrix floats (3 rows), visible]"
+        },
+        "hold": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "boxes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "lamp": {
+          "$ref": "#/$defs/v3"
+        },
+        "noShadow": {
+          "type": "string"
+        }
+      }
+    },
+    "solids": {
+      "type": "array",
+      "description": "sculpted look: code-built props (build.mjs <videoDir> makes props/sculpted/<name>.glb from <videoDir>/sculta; a bare name is the shared library user/sculpted/<name>.glb); with an id a part moves",
+      "items": {
+        "type": "object",
+        "required": [
+          "glb",
+          "at"
+        ],
+        "properties": {
+          "glb": {
+            "type": "string",
+            "description": "props/sculpted/<name>.glb (the video's own, build.mjs <videoDir>) or <name> (the shared library)"
+          },
+          "part": {
+            "type": "string",
+            "description": "one named part of the assembly, placed alone"
+          },
+          "at": {
+            "$ref": "#/$defs/v3"
+          },
+          "yaw": {
+            "type": "number"
+          },
+          "scale": {
+            "type": "number"
+          },
+          "color": {
+            "type": "string",
+            "description": "override the source colour"
+          },
+          "id": {
+            "type": "string",
+            "description": "makes it a node: anim, framing, subjects"
+          },
+          "pivot": {
+            "$ref": "#/$defs/v3"
+          }
+        }
+      }
+    },
+    "grain": {
+      "type": "number",
+      "description": "film grain strength multiplier, default 0.45 (static-seeded)"
+    },
+    "cast": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "outfit",
+          "vis"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "outfit": {
+            "type": "object",
+            "description": "jacket, pants, boots, hat, hair, skin (index or colour)"
+          },
+          "seed": {
+            "type": "integer"
+          },
+          "keys": {
+            "$ref": "#/$defs/keys",
+            "description": "[f, pos3, fwd2, hips3, head3, lh3, rh3, lf3, rf3]"
+          },
+          "vis": {
+            "$ref": "#/$defs/spans"
+          },
+          "walk": {
+            "$ref": "#/$defs/keys",
+            "description": "[f, x, y, z] rows; the walking helper fills the landmarks"
+          },
+          "hold": {
+            "type": "string",
+            "description": "a node the hand reaches (a harness handle)"
+          },
+          "hand": {
+            "enum": [
+              "left",
+              "right"
+            ]
+          },
+          "face": {
+            "type": "array",
+            "items": {
+              "type": "array"
+            },
+            "description": "[from, to, expression] spans (cast/face.ts Expr: smile_closed dozes, shock, relief, ...)"
+          },
+          "sit": {
+            "$ref": "#/$defs/spans",
+            "description": "spans where the actor sits (hips and head drop 0.5 m)"
+          }
+        }
+      }
+    },
+    "animal": {
+      "type": "object",
+      "required": [
+        "kind",
+        "file",
+        "scale",
+        "path",
+        "vis",
+        "beats"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "labrador"
+          ]
+        },
+        "file": {
+          "type": "string"
+        },
+        "scale": {
+          "type": "number"
+        },
+        "tint": {
+          "type": "string"
+        },
+        "ink": {
+          "type": "number"
+        },
+        "path": {
+          "$ref": "#/$defs/keys",
+          "description": "[f, x, y, z, yaw] linear; a teleport is two keys one frame apart"
+        },
+        "vis": {
+          "$ref": "#/$defs/spans"
+        },
+        "beats": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "at",
+              "act"
+            ],
+            "properties": {
+              "at": {
+                "type": "number"
+              },
+              "act": {
+                "enum": [
+                  "loco",
+                  "lieDown",
+                  "getUp",
+                  "lie",
+                  "curl",
+                  "clip",
+                  "stop",
+                  "look"
+                ],
+                "description": "curl: lie down (if standing) then curl into a sleeping C; getUp: front first into a sit, then the rump"
+              },
+              "side": {
+                "type": "number",
+                "description": "curl: 1 head to the left, -1 to the right"
+              },
+              "calm": {
+                "type": "boolean",
+                "description": "close the mouth (no panting) for this beat; default on for lying beats in cold moods"
+              },
+              "rate": {
+                "type": "number"
+              },
+              "clip": {
+                "type": "string"
+              },
+              "c0": {
+                "type": "number"
+              },
+              "c1": {
+                "type": "number"
+              },
+              "fade": {
+                "type": "number"
+              },
+              "loop": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "curls": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "description": "[a, b, fadeOut, side +1 left / -1 right]"
+          }
+        },
+        "calm": {
+          "$ref": "#/$defs/spans",
+          "description": "mouth closed (jaw and tongue at rest) over these spans"
+        },
+        "chin": {
+          "$ref": "#/$defs/spans"
+        },
+        "head": {
+          "$ref": "#/$defs/keys",
+          "description": "[f, x, y, z] head spot for curls"
+        }
+      }
+    },
+    "fx": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "description": "glow {a,b,fadeIn,fadeOut} | ghostBox {box,a,b,fadeIn,fadeOut} | lift {box,nodes,a,b,ramp,up,tilt} | ribbons {box,a,b,rise,count} | curve {name,pts,w,arrow,keys [f,from,to,vis]} | mark {type breath|drop|pulse|redx, born, keys step rows} | rain {spans} | snow {spans}",
+        "properties": {
+          "kind": {
+            "enum": [
+              "glow",
+              "ghostBox",
+              "lift",
+              "ribbons",
+              "curve",
+              "mark",
+              "rain",
+              "snow"
+            ]
+          }
+        }
+      }
+    },
+    "text": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "a",
+          "b"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "title",
+              "callout",
+              "chip",
+              "endcard"
+            ]
+          },
+          "a": {
+            "type": "integer"
+          },
+          "b": {
+            "type": "integer"
+          },
+          "small": {
+            "type": "string"
+          },
+          "big": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "at": {
+            "$ref": "#/$defs/v3"
+          },
+          "keys": {
+            "$ref": "#/$defs/keys"
+          },
+          "off": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "description": "callout box offset from its anchor, [x sign, y sign]"
+          },
+          "name": {
+            "type": "string"
+          },
+          "claims": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "endcard: provable claims word for word"
+          },
+          "inworld": {
+            "type": "boolean"
+          },
+          "zone": {
+            "enum": [
+              "top",
+              "bottom"
+            ],
+            "description": "endcard: top when the subject stands low in the last shot (scene_probe endcard.subject)"
+          }
+        }
+      }
+    },
+    "background": {
+      "type": "string"
+    },
+    "decals": {
+      "type": "array",
+      "description": "logos or labels on any node: [{id, file svg|png, on, at, size [w,h], yaw, pitch, glow}]",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "file",
+          "on",
+          "size"
+        ]
+      }
+    },
+    "attach": {
+      "type": "array",
+      "description": "props riding the animal (bone) or a node: [{id, to, bone, kind harness, file, at, yaw, scale, color}]",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "to"
+        ]
+      }
+    },
+    "brand": {
+      "type": "object",
+      "description": "written by engine/brand.mjs identity: name, primary, accent, text, headline, body, lockup {file,on}, mark {file,on}"
+    },
+    "engage": {
+      "type": "object",
+      "description": "for engage_check: the hero node id, its height in metres, the turn's frame",
+      "properties": {
+        "hero": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number"
+        },
+        "turn": {
+          "type": "integer"
+        }
+      }
+    }
+  }
+}

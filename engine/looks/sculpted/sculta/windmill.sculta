@@ -1,0 +1,17 @@
+# Southern Cross style farm windmill: tapered four-leg lattice tower with cross braces and a ladder, platform,
+# 18-blade wheel on a hub (part "wheel" spins about +X), tail vane. Z-up, wheel faces +X. Base at z = 0.
+# the lattice tower is built in three.js code (farm.ts): unions of 40 crossing tubes are not manifold-safe here
+st_head = box(0.7, 0.28, 0.32, at=(0.1, 0, 9.25)) | bevel(sharp, 0.05)
+  | add(cyl(0.06, 0.5, axis=x, at=(0.55, 0, 9.3)))
+  | add(tube([(-0.2, 0, 9.3), (-2.4, 0, 9.4)], r=0.035))
+  | add(cyl(0.08, 0.3, at=(0, 0, 9.0)))
+  | mat("head_steel", color=(0.42, 0.43, 0.42), metallic=0.8, roughness=0.5)
+body_vane = extrude2d([(-1.6, 0.0), (-2.9, -0.55), (-3.1, 0.75), (-1.6, 0.35)], -0.012, 0.012) | rot(90, 0, 0) | move(0, 0, 9.2)
+  | mat("vane_paint", color=(0.62, 0.17, 0.12), roughness=0.6)
+st_wheel = cyl(0.12, 0.14, segs=24, axis=x, at=(0.82, 0, 9.3))
+  | add(torus(1.45, 0.018, rot=(0, 90, 0), at=(0.82, 0, 9.3)))
+  | add(torus(0.75, 0.016, rot=(0, 90, 0), at=(0.82, 0, 9.3)))
+  | add(box(0.02, 0.03, 1.4, at=(0, 0, 0.75)) | radial(6, r=0.0, axis=x) | move(0.82, 0, 9.3))
+  | mat("wheel_galv", color=(0.6, 0.6, 0.58), metallic=0.85, roughness=0.4)
+body_blades = box(0.01, 0.34, 0.95) | rot(18, 0, 0) | move(0, 0, 1.08) | radial(18, r=0.0, axis=x) | move(0.84, 0, 9.3)
+  | mat("blade_galv", color=(0.66, 0.66, 0.63), metallic=0.75, roughness=0.42)

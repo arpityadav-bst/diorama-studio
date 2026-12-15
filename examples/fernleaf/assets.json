@@ -1,0 +1,26 @@
+[
+ {
+  "file": "audio/mix.wav",
+  "source": "engine/mix.mjs: the video's own voice, music and sfx",
+  "url": "",
+  "licence": "own work"
+ },
+ {
+  "file": "words.json",
+  "source": "voice timings (providers/run.mjs voice)",
+  "url": "",
+  "licence": "own work"
+ },
+ {
+  "file": "props/sculpted/pots.glb",
+  "source": "sculta/pots.sculta, built with sculta-3d",
+  "url": "",
+  "licence": "own work"
+ },
+ {
+  "file": "brand/fernleaf-label.svg",
+  "source": "the Fernleaf name set in type for the colleague's test brand",
+  "url": "",
+  "licence": "own work"
+ }
+]

@@ -1,0 +1,24 @@
+{
+  "_note": "Free 3D models a video may fetch into its own cache (engine/fetch.mjs), with the licence row asset_check needs. Sources: Poly Haven and Kenney are CC0; Quaternius uses its own Quaternius Asset License v1.0 (read 2026-12-14, last updated 2026-08-28): use in films, videos and renders allowed, commercial use allowed, no attribution needed, but never redistribute the raw files (they stay in the video's cache, never in the skill). Named entries below are checked ids; any other id works too: polyhaven:<id>, kenney:<pack>/<model>, quaternius:<zip url>/<model>, url:<file url> with --licence.",
+  "sources": {
+    "polyhaven": { "licence": "CC0 1.0", "terms": "https://polyhaven.com/license", "list": "https://polyhaven.com/models" },
+    "kenney": { "licence": "CC0 1.0", "terms": "https://kenney.nl/support", "list": "https://kenney.nl/assets" },
+    "quaternius": { "licence": "Quaternius Asset License v1.0 (renders and videos allowed, no attribution, no redistribution of the files)", "terms": "https://quaternius.com/license.html", "list": "https://quaternius.com" }
+  },
+  "models": {
+    "island_tree": { "src": "polyhaven:island_tree_01", "what": "tropical tree" },
+    "island_tree_b": { "src": "polyhaven:island_tree_02", "what": "tropical tree" },
+    "pine_tree": { "src": "polyhaven:pine_tree_01", "what": "pine" },
+    "fir_tree": { "src": "polyhaven:fir_tree_01", "what": "fir" },
+    "jacaranda": { "src": "polyhaven:jacaranda_tree", "what": "flowering tree" },
+    "boulder": { "src": "polyhaven:boulder_01", "what": "boulder" },
+    "coast_rocks": { "src": "polyhaven:coast_rocks_01", "what": "shore rocks" },
+    "moss_rocks": { "src": "polyhaven:rock_moss_set_01", "what": "mossy rock set" },
+    "dutch_ship": { "src": "polyhaven:dutch_ship_medium", "what": "17th-century sailing ship" },
+    "street_lamp": { "src": "polyhaven:street_lamp_01", "what": "street lamp" },
+    "overhead_crane": { "src": "polyhaven:overhead_crane", "what": "gantry crane" },
+    "fern": { "src": "polyhaven:fern_02", "what": "fern" },
+    "boat_kenney": { "src": "kenney:watercraft-kit/boat-fishing-small", "what": "small fishing boat (low poly)" },
+    "tree_kenney": { "src": "kenney:nature-kit/tree_default", "what": "low-poly tree" }
+  }
+}

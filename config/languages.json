@@ -1,0 +1,8 @@
+{
+  "_note": "Words per second of the stock voices, per language (AUD-13), the fallback of the length contract (checks/lib.mjs LENGTH). A measured rate per voice wins: providers/run.mjs voice writes it to ~/.diorama-studio/config.json. en is measured on Chris (143 words in 48.5 s, panama-locks); the others are starting guesses. cjk: count characters, not words.",
+  "en": { "wps": 2.95, "font": "DS Heavy" },
+  "hi": { "wps": 2.6, "font": "DS Deva", "script": "Devanagari" },
+  "es": { "wps": 2.9, "font": "DS Heavy" },
+  "de": { "wps": 2.5, "font": "DS Heavy" },
+  "fr": { "wps": 2.9, "font": "DS Heavy" }
+}

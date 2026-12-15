@@ -1,0 +1,4 @@
+{
+  "_note": "Phrases that read as AI filler (BRF-08). brief_check fails on any of them in the script, titles or end card. Matched case-insensitively as whole phrases.",
+  "phrases": ["delve", "dive into", "let's dive", "in today's world", "in today's fast-paced", "game-changer", "game changer", "unlock the", "unleash", "tapestry", "testament to", "elevate your", "seamless", "revolutionize", "buckle up", "here's the thing", "it's not just", "not only that", "at the end of the day", "look no further", "embark on", "a journey", "in the realm of", "ever-evolving", "navigate the", "harness the power", "picture this", "imagine a world"]
+}

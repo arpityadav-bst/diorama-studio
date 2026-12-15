@@ -1,0 +1,19 @@
+{
+  "checked": "2026-12-14",
+  "currency": "USD",
+  "source": "FAL.md (fal model pages, read 2026-12-14); re-check https://fal.ai/pricing before budgeting",
+  "fal": {
+    "voice": { "id": "elevenlabs/tts/eleven-v4", "usd": 0.08, "per": "1000 chars" },
+    "voiceSpeed": { "id": "fal-ai/elevenlabs/tts/multilingual-v2", "usd": 0.10, "per": "1000 chars" },
+    "align": { "id": "fal-ai/elevenlabs/forced-alignment", "usd": 0.22, "per": "hour of audio, rounded up" },
+    "transcribe": { "id": "fal-ai/whisper", "usd": 0, "per": "compute second (unconfirmed)" },
+    "music": { "id": "elevenlabs/music/v2", "usd": 0.60, "per": "output minute, rounded up" },
+    "sfx": { "id": "fal-ai/elevenlabs/sound-effects/v2", "usd": 0.002, "per": "second" },
+    "image": { "id": "fal-ai/nano-banana-pro", "usd": 0.15, "per": "image (4K is double)" },
+    "imageCheap": { "id": "fal-ai/bytedance/seedream/v4.5/text-to-image", "usd": 0.04, "per": "image" },
+    "imageTo3d": { "id": "tripo3d/h3.5/image-to-3d", "usd": 0.40, "per": "request (standard texture)" },
+    "imageTo3dCheap": { "id": "fal-ai/hunyuan-3d/v3.1/rapid/image-to-3d", "usd": 0.225, "per": "request" },
+    "rigAny": { "id": "fal-ai/hyper3d/rigging", "usd": 0.20, "per": "request" },
+    "rigHumanoid": { "id": "fal-ai/meshy/rigging", "usd": 0.20, "per": "request (+0.12 with an animation)" }
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "_note": "Rigged animals the engine can pose (engine/animal/profiles.ts and clips.ts). Licensed files are fetched by each user and never ship with the skill.",
+  "kinds": {
+    "labrador": {
+      "file": "labrador.glb",
+      "joints": 47,
+      "clips": {
+        "Idle": "stand>stand",
+        "Walk": "stand>stand",
+        "Trot": "stand>stand",
+        "Sit": "stand>sit",
+        "Sit_Idle": "sit>sit",
+        "Lie_Down": "sit>lie",
+        "Lie_Idle": "lie>lie",
+        "Shake": "stand>stand",
+        "Look": "stand>stand",
+        "Turn": "stand>stand"
+      },
+      "source": "FeralMotion 'Labrador' on Fab (free, Fab Standard License)",
+      "fetch": "Sign in to fab.com, add the free FeralMotion Labrador to your library, download the GLB pack, and copy Labrador_AllAnimations.glb to ~/.diorama-studio/assets/labrador.glb",
+      "authored": [
+        "curl",
+        "getUp",
+        "calm"
+      ]
+    }
+  },
+  "_clips": "The ONE clip list (SKILL.md and doctor.mjs quote it): the 10 clips a `clip` beat may name, each with its start and end pose. Look also plays as a layer over a sit or a lie. Turn and Look are used by the engine for turns and chin-down beats. The GLB holds more clips; only these are wired."
+}

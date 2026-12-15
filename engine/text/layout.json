@@ -1,0 +1,4 @@
+{
+  "_note": "The one text layout (9:16, 1080x1920; text/style.ts, checks/probe_rules.mjs, checks/render_qa.mjs). Shares of the frame; capSize is the phrase caption size at k = 1 (short side 1080 px).",
+  "capTop": 0.698, "capSize": 78, "titleTop": 0.13, "chipX": 0.085, "chipY": 0.172, "safe": { "x0": 0.08, "x1": 0.92, "y0": 0.1, "y1": 0.72 }, "cap": { "y0": 0.6, "y1": 0.88 }, "endcard": { "y0": 0.5, "y1": 0.8, "x0": 0.1, "x1": 0.9 }, "endcardTop": { "y0": 0.1, "y1": 0.38, "x0": 0.1, "x1": 0.9 }
+}

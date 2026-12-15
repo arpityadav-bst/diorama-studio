@@ -1,0 +1,52 @@
+{
+ "_note": "What the skill package may contain (release_check). Everything else is ours (logs, test videos, scratch) or per user (public/v, public/user links, licensed models, the Remotion temp folder).",
+ "include": [
+  "SKILL.md",
+  "README.md",
+  "INSTALL.md",
+  "FAL.md",
+  "ENGINE.md",
+  "doctor.mjs",
+  "config/*",
+  "providers/*",
+  "providers/test/*",
+  "checks/*",
+  "templates/*",
+  "engine/package.json",
+  "engine/package-lock.json",
+  "engine/tsconfig.json",
+  "engine/plan.schema.json",
+  "engine/*.mjs",
+  "engine/*.ts",
+  "engine/*.tsx",
+  "engine/core/*",
+  "engine/world/*",
+  "engine/audio/*",
+  "engine/cast/*",
+  "engine/animal/*",
+  "engine/text/*",
+  "engine/looks/**",
+  "engine/public/assets/**",
+  "engine/public/fonts/*",
+  "PLAN-REFERENCE.md",
+  "ENGAGEMENT.md",
+  "SCULTA.md",
+  "examples/**"
+ ],
+ "internal": [
+  "PROGRESS.md",
+  "PROBLEMS.md",
+  "LESSONS.md",
+  "videos/**",
+  ".scratch/**",
+  "engine/.rtmp/**",
+  "BRAND-HOOK.md"
+ ],
+ "skipDirs": [
+  "node_modules",
+  ".scratch",
+  "videos",
+  ".rtmp",
+  "dryruns"
+ ]
+}

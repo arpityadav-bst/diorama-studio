@@ -1,0 +1,8 @@
+node_modules/
+videos/
+.env
+.env.*
+*.log
+out/
+.cache/
+.scratch/
