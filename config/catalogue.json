@@ -1,24 +1,457 @@
 {
-  "_note": "Free 3D models a video may fetch into its own cache (engine/fetch.mjs), with the licence row asset_check needs. Sources: Poly Haven and Kenney are CC0; Quaternius uses its own Quaternius Asset License v1.0 (read 2026-12-14, last updated 2026-08-28): use in films, videos and renders allowed, commercial use allowed, no attribution needed, but never redistribute the raw files (they stay in the video's cache, never in the skill). Named entries below are checked ids; any other id works too: polyhaven:<id>, kenney:<pack>/<model>, quaternius:<zip url>/<model>, url:<file url> with --licence.",
-  "sources": {
-    "polyhaven": { "licence": "CC0 1.0", "terms": "https://polyhaven.com/license", "list": "https://polyhaven.com/models" },
-    "kenney": { "licence": "CC0 1.0", "terms": "https://kenney.nl/support", "list": "https://kenney.nl/assets" },
-    "quaternius": { "licence": "Quaternius Asset License v1.0 (renders and videos allowed, no attribution, no redistribution of the files)", "terms": "https://quaternius.com/license.html", "list": "https://quaternius.com" }
+ "_note": "Free 3D models a video may fetch into its own cache (engine/fetch.mjs), with the licence row asset_check needs. Sources: Poly Haven and Kenney are CC0; Quaternius uses its own Quaternius Asset License v1.0 (read 2026-12-14, last updated 2026-08-28): use in films, videos and renders allowed, commercial use allowed, no attribution needed, but never redistribute the raw files (they stay in the video's cache, never in the skill). Named entries below are checked ids; any other id works too: polyhaven:<id>, kenney:<pack>/<model>, quaternius:<zip url>/<model>, url:<file url> with --licence.",
+ "sources": {
+  "polyhaven": {
+   "licence": "CC0 1.0",
+   "terms": "https://polyhaven.com/license",
+   "list": "https://polyhaven.com/models"
   },
-  "models": {
-    "island_tree": { "src": "polyhaven:island_tree_01", "what": "tropical tree" },
-    "island_tree_b": { "src": "polyhaven:island_tree_02", "what": "tropical tree" },
-    "pine_tree": { "src": "polyhaven:pine_tree_01", "what": "pine" },
-    "fir_tree": { "src": "polyhaven:fir_tree_01", "what": "fir" },
-    "jacaranda": { "src": "polyhaven:jacaranda_tree", "what": "flowering tree" },
-    "boulder": { "src": "polyhaven:boulder_01", "what": "boulder" },
-    "coast_rocks": { "src": "polyhaven:coast_rocks_01", "what": "shore rocks" },
-    "moss_rocks": { "src": "polyhaven:rock_moss_set_01", "what": "mossy rock set" },
-    "dutch_ship": { "src": "polyhaven:dutch_ship_medium", "what": "17th-century sailing ship" },
-    "street_lamp": { "src": "polyhaven:street_lamp_01", "what": "street lamp" },
-    "overhead_crane": { "src": "polyhaven:overhead_crane", "what": "gantry crane" },
-    "fern": { "src": "polyhaven:fern_02", "what": "fern" },
-    "boat_kenney": { "src": "kenney:watercraft-kit/boat-fishing-small", "what": "small fishing boat (low poly)" },
-    "tree_kenney": { "src": "kenney:nature-kit/tree_default", "what": "low-poly tree" }
+  "kenney": {
+   "licence": "CC0 1.0",
+   "terms": "https://kenney.nl/support",
+   "list": "https://kenney.nl/assets"
+  },
+  "quaternius": {
+   "licence": "Quaternius Asset License v1.0 (renders and videos allowed, no attribution, no redistribution of the files)",
+   "terms": "https://quaternius.com/license.html",
+   "list": "https://quaternius.com"
+  },
+  "polypizza": {
+   "licence": "Quaternius Asset License v1.0 for Quaternius models (the Poly Pizza page shows Public Domain CC0; read 2026-12-15): renders and videos allowed, no attribution, raw files never shared",
+   "terms": "https://quaternius.com/license.html",
+   "list": "https://poly.pizza/u/Quaternius",
+   "fetch": "page: entries have no direct file link: download the glTF from the page by hand, then node engine/fetch.mjs <videoDir> url:<file url> --licence \"<that licence>\" (never click a download button for the user)"
   }
+ },
+ "models": {
+  "island_tree": {
+   "src": "polyhaven:island_tree_01",
+   "what": "tropical tree"
+  },
+  "island_tree_b": {
+   "src": "polyhaven:island_tree_02",
+   "what": "tropical tree"
+  },
+  "pine_tree": {
+   "src": "polyhaven:pine_tree_01",
+   "what": "pine"
+  },
+  "fir_tree": {
+   "src": "polyhaven:fir_tree_01",
+   "what": "fir"
+  },
+  "jacaranda": {
+   "src": "polyhaven:jacaranda_tree",
+   "what": "flowering tree"
+  },
+  "boulder": {
+   "src": "polyhaven:boulder_01",
+   "what": "boulder"
+  },
+  "coast_rocks": {
+   "src": "polyhaven:coast_rocks_01",
+   "what": "shore rocks"
+  },
+  "moss_rocks": {
+   "src": "polyhaven:rock_moss_set_01",
+   "what": "mossy rock set"
+  },
+  "dutch_ship": {
+   "src": "polyhaven:dutch_ship_medium",
+   "what": "17th-century sailing ship"
+  },
+  "street_lamp": {
+   "src": "polyhaven:street_lamp_01",
+   "what": "street lamp"
+  },
+  "overhead_crane": {
+   "src": "polyhaven:overhead_crane",
+   "what": "gantry crane"
+  },
+  "fern": {
+   "src": "polyhaven:fern_02",
+   "what": "fern"
+  },
+  "boat_kenney": {
+   "src": "kenney:watercraft-kit/boat-fishing-small",
+   "what": "small fishing boat (low poly)"
+  },
+  "tree_kenney": {
+   "src": "kenney:nature-kit/tree_default",
+   "what": "low-poly tree"
+  },
+  "chair": {
+   "src": "polyhaven:WoodenChair_01",
+   "what": "woodenchair"
+  },
+  "armchair": {
+   "src": "polyhaven:ArmChair_01",
+   "what": "armchair"
+  },
+  "sofa": {
+   "src": "polyhaven:Sofa_01",
+   "what": "sofa"
+  },
+  "wooden_table": {
+   "src": "polyhaven:WoodenTable_01",
+   "what": "woodentable"
+  },
+  "round_table": {
+   "src": "polyhaven:round_wooden_table_01",
+   "what": "round wooden table"
+  },
+  "picnic_table": {
+   "src": "polyhaven:wooden_picnic_table",
+   "what": "wooden picnic table"
+  },
+  "wooden_stool": {
+   "src": "polyhaven:wooden_stool_01",
+   "what": "wooden stool"
+  },
+  "old_bed": {
+   "src": "polyhaven:old_bed_frame",
+   "what": "old bed frame"
+  },
+  "bookshelf": {
+   "src": "polyhaven:wooden_bookshelf_worn",
+   "what": "wooden bookshelf worn"
+  },
+  "cabinet": {
+   "src": "polyhaven:vintage_cabinet_01",
+   "what": "vintage cabinet"
+  },
+  "barrel_ph": {
+   "src": "polyhaven:Barrel_01",
+   "what": "barrel"
+  },
+  "wine_barrel": {
+   "src": "polyhaven:wine_barrel_01",
+   "what": "wine barrel"
+  },
+  "wooden_crate": {
+   "src": "polyhaven:wooden_crate_01",
+   "what": "wooden crate"
+  },
+  "military_crate": {
+   "src": "polyhaven:wooden_military_crate",
+   "what": "wooden military crate"
+  },
+  "ammo_box": {
+   "src": "polyhaven:ammo_box",
+   "what": "ammo box"
+  },
+  "lantern": {
+   "src": "polyhaven:Lantern_01",
+   "what": "lantern"
+  },
+  "oil_lamp": {
+   "src": "polyhaven:vintage_oil_lamp",
+   "what": "vintage oil lamp"
+  },
+  "desk_lamp": {
+   "src": "polyhaven:desk_lamp_arm_01",
+   "what": "desk lamp arm"
+  },
+  "television": {
+   "src": "polyhaven:Television_01",
+   "what": "television"
+  },
+  "radio_set": {
+   "src": "polyhaven:vintage_radio_transceiver",
+   "what": "vintage radio transceiver"
+  },
+  "camera_ph": {
+   "src": "polyhaven:Camera_01",
+   "what": "camera"
+  },
+  "video_camera": {
+   "src": "polyhaven:vintage_video_camera",
+   "what": "vintage video camera"
+  },
+  "laptop_ph": {
+   "src": "polyhaven:classic_laptop",
+   "what": "classic laptop"
+  },
+  "mantel_clock": {
+   "src": "polyhaven:mantel_clock_01",
+   "what": "mantel clock"
+  },
+  "grandfather_clock": {
+   "src": "polyhaven:vintage_grandfather_clock_01",
+   "what": "vintage grandfather clock"
+  },
+  "binoculars": {
+   "src": "polyhaven:binoculars",
+   "what": "binoculars"
+  },
+  "suitcase": {
+   "src": "polyhaven:vintage_suitcase",
+   "what": "vintage suitcase"
+  },
+  "treasure_chest": {
+   "src": "polyhaven:treasure_chest",
+   "what": "treasure chest"
+  },
+  "apple_ph": {
+   "src": "polyhaven:food_apple_01",
+   "what": "food apple"
+  },
+  "bananas": {
+   "src": "polyhaven:bananas",
+   "what": "bananas"
+  },
+  "lemon": {
+   "src": "polyhaven:lemon",
+   "what": "lemon"
+  },
+  "onion": {
+   "src": "polyhaven:yellow_onion",
+   "what": "yellow onion"
+  },
+  "carrot_cake": {
+   "src": "polyhaven:carrot_cake",
+   "what": "carrot cake"
+  },
+  "croissant": {
+   "src": "polyhaven:croissant",
+   "what": "croissant"
+  },
+  "buns": {
+   "src": "polyhaven:hamburger_buns",
+   "what": "hamburger buns"
+  },
+  "wooden_bowl": {
+   "src": "polyhaven:wooden_bowl_01",
+   "what": "wooden bowl"
+  },
+  "wooden_bucket": {
+   "src": "polyhaven:wooden_bucket_01",
+   "what": "wooden bucket"
+  },
+  "watering_can": {
+   "src": "polyhaven:watering_can_metal_01",
+   "what": "watering can metal"
+  },
+  "wooden_hammer": {
+   "src": "polyhaven:wooden_hammer_01",
+   "what": "wooden hammer"
+  },
+  "sledgehammer": {
+   "src": "polyhaven:sledgehammer_01",
+   "what": "sledgehammer"
+  },
+  "wooden_axe": {
+   "src": "polyhaven:wooden_axe",
+   "what": "wooden axe"
+  },
+  "hatchet": {
+   "src": "polyhaven:hatchet",
+   "what": "hatchet"
+  },
+  "rusty_spade": {
+   "src": "polyhaven:rusted_spade_01",
+   "what": "rusted spade"
+  },
+  "wooden_ladder": {
+   "src": "polyhaven:wooden_ladder",
+   "what": "wooden ladder"
+  },
+  "handsaw": {
+   "src": "polyhaven:handsaw_wood",
+   "what": "handsaw wood"
+  },
+  "pipe_wrench": {
+   "src": "polyhaven:pipe_wrench",
+   "what": "pipe wrench"
+  },
+  "metal_toolbox": {
+   "src": "polyhaven:metal_toolbox",
+   "what": "metal toolbox"
+  },
+  "jerrycan": {
+   "src": "polyhaven:metal_jerrycan",
+   "what": "metal jerrycan"
+  },
+  "gas_mask": {
+   "src": "polyhaven:old_gas_mask",
+   "what": "old gas mask"
+  },
+  "old_tyre": {
+   "src": "polyhaven:old_tyre",
+   "what": "old tyre"
+  },
+  "fire_hydrant": {
+   "src": "polyhaven:fire_hydrant",
+   "what": "fire hydrant"
+  },
+  "manhole": {
+   "src": "polyhaven:water_manhole_cover",
+   "what": "water manhole cover"
+  },
+  "cannon": {
+   "src": "polyhaven:cannon_01",
+   "what": "cannon"
+  },
+  "garden_gnome": {
+   "src": "polyhaven:garden_gnome",
+   "what": "garden gnome"
+  },
+  "rubber_duck": {
+   "src": "polyhaven:rubber_duck_toy",
+   "what": "rubber duck toy"
+  },
+  "potted_plant_ph": {
+   "src": "polyhaven:potted_plant_01",
+   "what": "potted plant"
+  },
+  "shrub_ph": {
+   "src": "polyhaven:shrub_01",
+   "what": "shrub"
+  },
+  "tree_stump": {
+   "src": "polyhaven:tree_stump_01",
+   "what": "tree stump"
+  },
+  "dead_tree_trunk": {
+   "src": "polyhaven:dead_tree_trunk",
+   "what": "dead tree trunk"
+  },
+  "pine_sapling": {
+   "src": "polyhaven:pine_sapling_small",
+   "what": "pine sapling small"
+  },
+  "grass_clump": {
+   "src": "polyhaven:grass_medium_01",
+   "what": "grass medium"
+  },
+  "dandelion": {
+   "src": "polyhaven:dandelion_01",
+   "what": "dandelion"
+  },
+  "rock_ph": {
+   "src": "polyhaven:rock_07",
+   "what": "rock 07"
+  },
+  "chainlink_fence": {
+   "src": "polyhaven:modular_chainlink_fence",
+   "what": "modular chainlink fence"
+  },
+  "power_poles": {
+   "src": "polyhaven:modular_electricity_poles",
+   "what": "modular electricity poles"
+  },
+  "wooden_pier": {
+   "src": "polyhaven:modular_wooden_pier",
+   "what": "modular wooden pier"
+  },
+  "rowing_boat": {
+   "src": "polyhaven:ship_pinnace",
+   "what": "ship pinnace"
+  },
+  "covered_car": {
+   "src": "polyhaven:covered_car",
+   "what": "covered car"
+  },
+  "chess_set": {
+   "src": "polyhaven:chess_set",
+   "what": "chess set"
+  },
+  "football": {
+   "src": "polyhaven:football",
+   "what": "football"
+  },
+  "propane_tank": {
+   "src": "polyhaven:propane_tank",
+   "what": "propane tank"
+  },
+  "portable_generator": {
+   "src": "polyhaven:portable_generator",
+   "what": "portable generator"
+  },
+  "wheelchair": {
+   "src": "polyhaven:wheelchair_01",
+   "what": "wheelchair"
+  },
+  "wicker_basket": {
+   "src": "polyhaven:wicker_basket_01",
+   "what": "wicker basket"
+  },
+  "ship_large": {
+   "src": "polyhaven:dutch_ship_large_01",
+   "what": "dutch ship large"
+  },
+  "horse_rigged": {
+   "src": "page:https://poly.pizza/m/qvTrSG9pZF",
+   "what": "horse (rigged and animated, Quaternius)",
+   "rigged": true,
+   "source": "quaternius"
+  },
+  "cow_rigged": {
+   "src": "page:https://poly.pizza/m/26zM1outCr",
+   "what": "cow (rigged and animated, Quaternius)",
+   "rigged": true,
+   "source": "quaternius"
+  },
+  "bull_rigged": {
+   "src": "page:https://poly.pizza/m/a8PIIYwF7r",
+   "what": "bull (rigged and animated, Quaternius)",
+   "rigged": true,
+   "source": "quaternius"
+  },
+  "wolf_rigged": {
+   "src": "page:https://poly.pizza/m/P1gU3Qkr9r",
+   "what": "wolf (rigged and animated, Quaternius)",
+   "rigged": true,
+   "source": "quaternius"
+  },
+  "frog_rigged": {
+   "src": "page:https://poly.pizza/m/9Z2V8fpazF",
+   "what": "frog (rigged and animated, Quaternius)",
+   "rigged": true,
+   "source": "quaternius"
+  },
+  "sheep_rigged": {
+   "src": "page:https://poly.pizza/m/C39AUXUUes",
+   "what": "sheep (rigged and animated, Quaternius)",
+   "rigged": true,
+   "source": "quaternius"
+  },
+  "alpaca_rigged": {
+   "src": "page:https://poly.pizza/m/bCVFD48i2l",
+   "what": "alpaca (rigged and animated, Quaternius)",
+   "rigged": true,
+   "source": "quaternius"
+  },
+  "rat_rigged": {
+   "src": "page:https://poly.pizza/m/iltq5bVNaV",
+   "what": "rat (rigged and animated, Quaternius)",
+   "rigged": true,
+   "source": "quaternius"
+  },
+  "bunny_rigged": {
+   "src": "page:https://poly.pizza/m/irZjWFARyl",
+   "what": "rabbit (rigged and animated, Quaternius)",
+   "rigged": true,
+   "source": "quaternius"
+  },
+  "donkey_rigged": {
+   "src": "page:https://poly.pizza/m/qmX6nhnvp7",
+   "what": "donkey (rigged and animated, Quaternius)",
+   "rigged": true,
+   "source": "quaternius"
+  },
+  "pig_rigged": {
+   "src": "page:https://poly.pizza/m/TNvG3QUFlp",
+   "what": "pig (rigged and animated, Quaternius)",
+   "rigged": true,
+   "source": "quaternius"
+  },
+  "shark_rigged": {
+   "src": "page:https://poly.pizza/m/YYsK3gRCBZ",
+   "what": "shark (rigged and animated, Quaternius)",
+   "rigged": true,
+   "source": "quaternius"
+  }
+ },
+ "_checked": "2026-12-15: Poly Haven licence page (CC0, any purpose), Kenney support page (CC0, commercial, no attribution), Quaternius licence page (QAL v1.0, last updated 2026-08-28), Poly Pizza Quaternius horse page (CC0, Animated); Poly Haven ids from api.polyhaven.com/assets?t=models"
 }

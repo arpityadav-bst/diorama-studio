@@ -24,6 +24,8 @@ import { vehicle } from "./vehicles";
 import { buildScatter } from "./scatter";
 import { surface } from "./mats";
 import { buildRooms, roomBoxes } from "./room";
+import { buildThings, thingPad } from "./things/index";
+import { buildCrops } from "./crops";
 
 export type WorldInfo = { size: number; tilt: number | false; haze?: [number, number] };
 export let WORLD: WorldInfo | null = null;
@@ -43,6 +45,7 @@ const build = (root: THREE.Object3D, S: WorldSpec, img?: HeightImage) => {
   // placed things sit on flat ground: the default bumps never bury a model, product, solid or pavement (DRYRUN-3 row 9)
   const base = T.base ?? 0, pad = (x: number, z: number, r: number) => flats.push({ box: [x - r, x + r, z - r, z + r], y: base, edge: r });
   for (const M of S.models ?? []) if (M.ground !== false) pad(M.at[0], M.at[2], 1.5 * (M.scale ?? 1));
+  for (const Th of S.things ?? []) { const r = thingPad(Th); if (r > 0 && Th.ground !== false) pad(Th.at[0], Th.at[2], r); }
   for (const P of S.products ?? []) pad(P.at[0], P.at[2], 0.6);
   for (const s of PLAN?.solids ?? []) pad(s.at[0], s.at[2], 2 * (s.scale ?? 1));
   for (const P of S.pavements ?? []) for (const [x, z] of P.path) pad(x, z, P.width);
@@ -69,6 +72,7 @@ const build = (root: THREE.Object3D, S: WorldSpec, img?: HeightImage) => {
   if (S.bench) buildBench(root, S.bench);
   buildProducts(root, S.products ?? []);
   for (const V of S.vehicles ?? []) vehicle(root, V);
+  if (S.things?.length) ups.push(buildThings(root, S.things, PLAN?.fps ?? 30)); // procedural things (world/things)
   for (const M of S.models ?? []) {
     glb(vfile(M.file), (g) => {
       const o = g.scene.clone(true);
@@ -85,7 +89,9 @@ const build = (root: THREE.Object3D, S: WorldSpec, img?: HeightImage) => {
       o.name = M.id; root.add(o); register(M.id, o); placeable(o, M.id, o.position.y, M.id, (M as { seat?: boolean }).seat !== false);
     });
   }
-  const focus = focusBox(S), keepAll = [...keep, ...roomBoxes(S.rooms ?? []), ...(S.buildings ?? []).map((b) => [b.at[0] - b.size[0], b.at[0] + b.size[0], b.at[1] - b.size[1], b.at[1] + b.size[1]] as Box4)];
+  const focus = focusBox(S), keepAll = [...keep, ...roomBoxes(S.rooms ?? []), ...(S.buildings ?? []).map((b) => [b.at[0] - b.size[0], b.at[0] + b.size[0], b.at[1] - b.size[1], b.at[1] + b.size[1]] as Box4),
+    ...(S.things ?? []).map((t) => [t, thingPad(t)] as const).filter(([, r]) => r > 0.7).map(([t, r]) => [t.at[0] - r, t.at[0] + r, t.at[2] - r, t.at[2] + r] as Box4)];
+  if (S.crops?.length) ups.push(buildCrops(root, S.crops, keepAll)); // fields stand clear of roads, buildings and things
   // a bench set is an object close-up: no near clutter, horizon or forest unless the plan asks for them
   buildScatter(root, S.bench ? { near: false, horizon: false, forests: false, ...S } : S, keepAll, snow, shore, focus);
   return ups;

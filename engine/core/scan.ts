@@ -113,7 +113,8 @@ export const scanFrame = (f: number, world: World, cam: THREE.PerspectiveCamera)
     if (!b) return [s.id, null, 99];
     const pts = [0, 1, 2, 3, 4, 5, 6, 7].map((c) => new THREE.Vector3(c & 1 ? b.max.x : b.min.x, c & 2 ? b.max.y : b.min.y, c & 4 ? b.max.z : b.min.z));
     const r = rect(pts, cam), obj = NODES.get(s.id)?.obj, inV = !!r && r[2] > 0 && r[0] < 1 && r[3] > 0 && r[1] < 1;
-    return [s.id, r, r3(b.distanceToPoint(cam.position)), inV && obj ? (seen(obj, b, cam, solids) ? 1 : 0) : 1];
+    const drawn = !!obj && (obj as THREE.Mesh).isMesh || !!obj?.children.length; // a creature node is a box, drawn by instances
+    return [s.id, r, r3(b.distanceToPoint(cam.position)), inV && obj && drawn ? (seen(obj, b, cam, solids) ? 1 : 0) : 1];
   });
   // props whose visibility changed since the last sampled frame
   const pops: [string, boolean, boolean][] = [];
@@ -136,6 +137,7 @@ export const scanFrame = (f: number, world: World, cam: THREE.PerspectiveCamera)
   }
   // mesh interpenetration between any two solid objects, every 10th frame (checks/overlap_rules.mjs, LESSONS 60)
   if (f % 10 === 0) { const objs = new Map<THREE.Object3D, string>(); for (const [id, n] of NODES) if (!n.dyn || n.obj.parent) objs.set(n.obj, id); for (const [id, o] of placedObjects()) if (!objs.has(o)) objs.set(o, id); out.olap = scanOverlaps([...objs].map(([o, id]) => [id, o]), slidingIds()); }
+  if (world.creatures.herds.length) out.crt = world.creatures.scan(f, cam); // creature legs, feet, spacing (checks/creature_rules.mjs)
   console.log("DSCAN " + JSON.stringify(out));
 };
 /** is any of 5 points of the box (centre and four inner points) first hit from the lens by the node itself */

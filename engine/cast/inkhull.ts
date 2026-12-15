@@ -11,7 +11,11 @@ export const inkMaterial = (px: number, color = INK, W = 1080, H = 1920) => {
     sh.vertexShader = sh.vertexShader
       .replace("#include <common>", "#include <common>\nuniform float uInk, uW, uH;")
       .replace("#include <project_vertex>", `#include <project_vertex>
-        { vec3 vn = normalize(normalMatrix * objectNormal); vec2 d = (projectionMatrix * vec4(vn, 0.0)).xy;
+        { vec3 on = objectNormal;
+          #ifdef USE_INSTANCING
+          on = mat3(instanceMatrix) * on; // instanced creatures (engine/creature/herd.ts)
+          #endif
+          vec3 vn = normalize(normalMatrix * on); vec2 d = (projectionMatrix * vec4(vn, 0.0)).xy;
           float L = length(d); if (L > 1e-5) gl_Position.xy += d / L * uInk * gl_Position.w * vec2(2.0 / uW, 2.0 / uH); }`);
     // MeshBasic only computes objectNormal with an envmap or skinning: force the normal chunks in
     if (!sh.vertexShader.includes("skinnormal_vertex")) sh.vertexShader = sh.vertexShader.replace("#include <begin_vertex>", "#include <beginnormal_vertex>\n#include <begin_vertex>");

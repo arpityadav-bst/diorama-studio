@@ -9,6 +9,7 @@ import { reporter, readJSON } from "./lib.mjs";
 import { rules } from "./probe_rules.mjs";
 import { overlapRules } from "./overlap_rules.mjs";
 import { polishRules } from "./polish_rules.mjs";
+import { creatureRules } from "./creature_rules.mjs";
 
 const args = process.argv.slice(2), dir = path.resolve(args[0] ?? "");
 const opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args[i + 1] : d; };
@@ -46,5 +47,6 @@ for (const l of lines.filter((x) => x.startsWith("DS_MISS ")).slice(0, 5)) { con
 if (!frames.length) { R.fail("scan", "the probe logged no frames", "check that the plan renders: node engine/render.mjs <videoDir> stills 0"); R.end(); }
 const n = rules(plan, frames, segs, step, R, scale);
 overlapRules(plan, frames, R); // mesh interpenetration (LESSONS 60)
+creatureRules(plan, frames, R); // creature legs, planted feet, pose pops, flock spacing, scale
 polishRules(plan, lines.filter((l) => l.startsWith("DPOST ")).map((l) => JSON.parse(l.slice(6)))[0] ?? null, R); // the polish baseline (LESSONS 62)
 R.end(`${frames.length} frames sampled every ${step} in ${((Date.now() - t0) / 1000).toFixed(0)} s, ${n} checks`);

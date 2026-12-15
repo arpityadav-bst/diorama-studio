@@ -21,6 +21,8 @@
   "engine/*.tsx",
   "engine/core/*",
   "engine/world/*",
+  "engine/world/things/*",
+  "engine/creature/*",
   "engine/audio/*",
   "engine/cast/*",
   "engine/animal/*",

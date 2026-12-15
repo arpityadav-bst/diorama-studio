@@ -1,4 +1,4 @@
-// Text beats from plan.text, drawn over the world: titles (white lead-in, big keyword line), callouts pinned to a
+// Text beats from plan.text, drawn over the world: titles (white lead-in, sized down when long so its pop stays in the safe area, big keyword line), callouts pinned to a
 // spot in the world (at, or keys [f, x, y, z]) and drawn OFF the spot with a leader line to it (DRYRUN-3 row 13),
 // label chips, and the brand end card (EndCard.tsx). Each pops in at its start frame and unmounts at its end. Sizes
 // scale by the short side and positions follow text/layout.json, so the text sits inside the safe area.
@@ -45,7 +45,7 @@ export const Overlay: React.FC = () => {
       </svg>
       {title && (
         <div style={{ position: "absolute", top: px(L.titleTop), width: "100%", textAlign: "center", transform: tf(pop(f - title.a)), transformOrigin: "50% 60%" }}>
-          <div style={{ fontFamily: S.headline, fontWeight: 800, fontSize: px(70 * k), color: "#fff", WebkitTextStroke: `${px(11 * k)}px ${S.plate}`, paintOrder: "stroke fill", lineHeight: 1.05 }}>
+          <div style={{ fontFamily: S.headline, fontWeight: 800, fontSize: px(Math.min(70, 1500 / Math.max(1, (title.small ?? "").length)) * k), color: "#fff", WebkitTextStroke: `${px(11 * k)}px ${S.plate}`, paintOrder: "stroke fill", lineHeight: 1.05 }}>
             <span data-zone="title">{title.small}</span>
           </div>
           <div style={{ fontFamily: S.headline, fontSize: px(150 * k), color: S.B.primary ? "#fff" : YEL, WebkitTextStroke: `${px(15 * k)}px ${S.plate}`, paintOrder: "stroke fill", lineHeight: 1.0, textShadow: `0 ${10 * k}px 0 ${S.plate}, 0 ${18 * k}px ${24 * k}px rgba(0,0,0,0.35)` }}>

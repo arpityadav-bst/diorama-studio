@@ -126,8 +126,9 @@ export const stallRules = (plan, F, { hit, inView }) => {
   // the dark street felt like filler where nothing happened"): cut it or put an actor in it
   plan.shots.forEach((s, i) => {
     const pv = plan.shots[i - 1], nx = plan.shots[i + 1];
-    if (!s.place || !pv || !nx || pv.place === s.place || nx.place === s.place) return;
-    const drives = (plan.set?.vehicles ?? []).some((V) => (V.drive ?? []).some((d) => d.a < s.b && d.b > s.a));
+    if (plan.sheet || !s.place || !pv || !nx || pv.place === s.place || nx.place === s.place) return; // a stills sheet has no story to stop
+    const drives = [...(plan.set?.vehicles ?? []), ...(plan.set?.things ?? [])].some((V) => (V.drive ?? []).some((d) => d.a < s.b && d.b > s.a))
+      || F.some((x) => x.f >= s.a && x.f < s.b && (x.crt ?? []).some((h) => h.mem?.length)); // a creature in view is somebody
     const keyed = (plan.subjects ?? []).filter((q) => q.shots?.includes(s.id)).some((q) => F.some((x) => x.f >= s.a && x.f < s.b && (x.subj ?? []).some((v) => v[0] === q.id && v[1] && inView(v[1]))))
       && Object.values(plan.anim ?? {}).some((A) => moves(A.keys, s.a, s.b));
     if (!drives && !keyed && !F.some((x) => x.f >= s.a && x.f < s.b && (x.cast ?? []).some((c) => inView(c.rect)))) hit("cutaway", s.id, s.a, `${s.id} cuts away to ${s.place} with nobody in it`, "cut the shot, or put a character in it doing something");

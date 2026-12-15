@@ -60,7 +60,7 @@ for (const r of rows) {
     else if (builds.includes(p)) { // a build is one piece of work: every part of one sculta file counts once, and
       // world helpers (a car, a product) are drawn by the engine for free (DRYRUN-5 row 3)
       const how = buildLines.find(([n]) => n === p)[1];
-      if (!/^world\s*:/i.test(how)) newProps.add(/^sculta\s*:/i.test(how) ? how.toLowerCase().replace(/\s+/g, "") : p);
+      if (!/^(world|creature|thing)\s*:/i.test(how)) newProps.add(/^sculta\s*:/i.test(how) ? how.toLowerCase().replace(/\s+/g, "") : p);
     }
   }
   if (pic.animal && !animals.includes(pic.animal.toLowerCase())) R.fail(`picture${id}.animal`, `beat ${id}: animal "${pic.animal}" has no rig`, `use one of ${animals.join(", ")}`);
@@ -70,13 +70,16 @@ if (sets.size > maxSets) R.fail("budget.sets", `${sets.size} sets for ${len} s (
 if (newProps.size > maxProps) R.fail("budget.props", `${newProps.size} new props for ${len} s (at most ${maxProps})`, `merge or drop builds; kit props cost nothing (${[...newProps].join(", ")})`);
 
 // ---- every build names a route the engine has (DRYRUN-1 row 2): world helper, kit, free fetch, fal hero, sculta ----
-const HELPERS = ["terrain", "water", "canal", "river", "road", "building", "town", "forest", "ship", "boat", "tug", "loco", "car", "truck", "train", "anim", "pavement", "kerb", "crossing", "bench", "product", "decal", "harness", "attach", "walk", "room", "rooms"];
+const HELPERS = ["things", "crops", "wheat", "terrain", "water", "canal", "river", "road", "building", "town", "forest", "ship", "boat", "tug", "loco", "car", "truck", "train", "anim", "pavement", "kerb", "crossing", "bench", "product", "decal", "harness", "attach", "walk", "room", "rooms"];
 const CAT = readJSON(path.join(ROOT, "config", "catalogue.json"));
-const ROUTES = `world: <${HELPERS.join(" | ")}>, kit: <model>, fetch: <catalogue name | polyhaven:id | kenney:pack/model | quaternius:url/model>, fal3d: <prompt>${(card.look ?? "").includes("sculpted") ? ", sculta: <name>" : ""}`;
+const SPC = readJSON(path.join(ROOT, "config", "species.json")), FAM = readJSON(path.join(ROOT, "config", "families.json"));
+const famKinds = new Set([...Object.values(FAM.families).flat(), ...Object.keys(FAM.aliases ?? {})].map((k) => String(k).toLowerCase()));
+const isCreature = (w) => { const n = w.toLowerCase().split(/[,(]/)[0].trim(); return !!SPC.presets[n] || !!SPC.aliases[n] || !!SPC.presets[n.replace(/s$/, "")] || Object.values(SPC.keywords).flat().some((k) => n.includes(k)); };
+const ROUTES = `creature: <species (config/species.json)>, thing: <kind (config/families.json)>, world: <${HELPERS.join(" | ")}>, kit: <model>, fetch: <catalogue name | polyhaven:id | kenney:pack/model | quaternius:url/model>, fal3d: <prompt>${(card.look ?? "").includes("sculpted") ? ", sculta: <name>" : ""}`;
 let heroes = 0;
 for (const [name, how] of buildLines) {
-  const m = /^(world|kit|fetch|fal3d|sculta)\s*:\s*(.*)$/i.exec(how), kind = m?.[1].toLowerCase(), what = (m?.[2] ?? "").trim();
-  const ok = kind === "world" ? HELPERS.includes(what.split(/[\s,]/)[0].toLowerCase()) : kind === "kit" ? kitModels.includes(what.toLowerCase())
+  const m = /^(world|kit|fetch|fal3d|sculta|creature|thing)\s*:\s*(.*)$/i.exec(how), kind = m?.[1].toLowerCase(), what = (m?.[2] ?? "").trim();
+  const ok = kind === "creature" ? isCreature(what) : kind === "thing" ? famKinds.has(what.split(/[,(]/)[0].trim().toLowerCase()) : kind === "world" ? HELPERS.includes(what.split(/[\s,]/)[0].toLowerCase()) : kind === "kit" ? kitModels.includes(what.toLowerCase())
     : kind === "fetch" ? !!CAT.models[what] || /^(polyhaven|kenney|quaternius|url):\S+/.test(what) : kind === "fal3d" ? !!what : kind === "sculta" ? (card.look ?? "").includes("sculpted") : false;
   if (!ok) R.fail(`build.${name}`, `build "${name}" has no route the engine can make ("${how}")`, `write it as one of: ${ROUTES}`);
   if (kind === "fal3d") heroes++;

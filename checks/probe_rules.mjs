@@ -93,7 +93,11 @@ export const rules = (plan, F, segs, step, R, scale) => {
     }
     // camera jumps inside a shot
     if (prev && !tr && !inTrans(prev.f) && shotOf(prev.f) === shotOf(f)) {
-      const d = Math.hypot(x.cam[0] - prev.cam[0], x.cam[1] - prev.cam[1], x.cam[2] - prev.cam[2]) / (f - prev.f);
+      const n = f - prev.f, v = [0, 1, 2].map((k) => (x.cam[k] - prev.cam[k]) / n), d0 = Math.hypot(...v);
+      // a camera tracking a fast subject (a truck chase) moves far each frame but evenly: the jump is a change in the
+      // camera's velocity between samples, or a speed no tracking shot has (over 1 m a frame)
+      const d = prev.v ? Math.max(Math.hypot(v[0] - prev.v[0], v[1] - prev.v[1], v[2] - prev.v[2]), d0 > 1 ? d0 : 0) : d0 > TH.camPos * 2.5 ? d0 : 0;
+      x.v = v;
       const dot = x.cam[3] * prev.cam[3] + x.cam[4] * prev.cam[4] + x.cam[5] * prev.cam[5], ang = (Math.acos(Math.min(1, dot)) * 180) / Math.PI / (f - prev.f);
       if (d > TH.camPos || ang > TH.camAim) hit("camera", "jump", f, `camera moves ${d.toFixed(2)} m and ${ang.toFixed(1)} deg in one frame mid-shot`, "smooth the camera keys or put a transition there");
     }
@@ -119,7 +123,7 @@ export const rules = (plan, F, segs, step, R, scale) => {
     if (med < lo) hit("size", `subject.${S.id}.small.${s.id}`, s.a, `shot ${s.id}: ${S.id} is ${(med * 100).toFixed(0)}% of the frame (at least ${lo * 100}%)`, "move the camera in or narrow the fov");
     if (med > hi) hit("size", `subject.${S.id}.big.${s.id}`, s.a, `shot ${s.id}: ${S.id} fills ${(med * 100).toFixed(0)}% of the frame (at most ${hi * 100}%)`, "pull the camera back");
   }
-  const subjects = (plan.subjects ?? []).length, actors = (plan.cast ?? []).length + (plan.animal ? 1 : 0);
+  const subjects = (plan.subjects ?? []).length, actors = (plan.cast ?? []).length + (plan.animal ? 1 : 0) + (plan.creatures ?? []).length;
   if (!subjects && !actors) R.fail("subjects.none", "0 actors and 0 subjects checked: framing and size went unchecked", "list the hero nodes in plan.subjects ([{ id, min, max, shots }])");
   else R.note(`${actors} actors and ${subjects} subjects checked`);
   // one-shot clips finish before the next transition (CHR-07, LESSONS 9)

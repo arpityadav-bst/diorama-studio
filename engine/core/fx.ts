@@ -10,6 +10,7 @@ import { LineMaterial } from "three/examples/jsm/lines/LineMaterial.js";
 import { NOINK } from "./layers";
 import { softTex } from "./load";
 import { PLAN, FxSpec, ramp, hh } from "./plan";
+import { Particles } from "./fx2";
 
 type Win = { a: number; b: number; fadeIn?: [number, number]; fadeOut?: [number, number] };
 const amt = (w: Win, f: number) => (f >= w.a && f < w.b ? (w.fadeIn ? ramp(f, w.fadeIn[0], w.fadeIn[1]) : 1) * (w.fadeOut ? 1 - ramp(f, w.fadeOut[0], w.fadeOut[1]) : 1) : 0);
@@ -38,8 +39,11 @@ export class Effects {
       for (const o of objs) { o.layers.set(NOINK); o.frustumCulled = false; o.visible = false; root.add(o); }
       this.items.push({ spec, objs });
     }
+    this.parts = new Particles(root); // dust, smoke, fire, splash (core/fx2.ts)
   }
+  private parts: Particles;
   update(f: number, ctx: Ctx) {
+    this.parts.update(f);
     for (const { spec, objs } of this.items) {
       const w = spec as unknown as Win & { box?: string; rise?: [number, number] };
       if (spec.kind === "glow") {

@@ -48,10 +48,11 @@ if (S) {
     .replace(/\b(in|on) to\b/g, "$1to"); // a transcript joins "in to" / "on to" as one word: the same sound, not a mis-said word
   // a number word equals its digits: the transcriber writes "fourteen" as 14 (DRYRUN-5 row 7)
   const NUM = Object.fromEntries("zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split(" ").map((w, i) => [w, i]).concat("twenty thirty forty fifty sixty seventy eighty ninety".split(" ").map((w, i) => [w, 20 + 10 * i])));
-  const digits = (T) => T.reduce((o, t) => { const v = NUM[t], p = o[o.length - 1]; if (v !== undefined && v < 10 && /^[2-9]0$/.test(p ?? "") && o._tens) { o[o.length - 1] = String(Number(p) + v); o._tens = false; } else { o.push(v !== undefined ? String(v) : t); o._tens = v >= 20; } return o; }, []);
+  const digits = (T) => T.reduce((o, t) => { const v = NUM[t], p = o[o.length - 1]; if (v !== undefined && v < 10 && /^[2-9]0$/.test(p ?? "") && o._tens) { o[o.length - 1] = String(Number(p) + v); o._tens = false; } else { const M = { hundred: 100, thousand: 1000, million: 1e6 }[t]; // "twenty thousand" is 20000, as the transcriber writes it
+    if (M && /^\d+$/.test(p ?? "")) { o[o.length - 1] = String(Number(p) * M); o._tens = false; } else { o.push(v !== undefined ? String(v) : t); o._tens = v >= 20; } } return o; }, []);
   // British and American spellings are one word: the transcriber writes "neighbor" for "neighbour" (fernleaf-v2)
   const us = (t) => t.replace(/^(\w{3,})our(s|ed|ing)?$/, "$1or$2").replace(/^(\w{3,})tre(s)?$/, "$1ter$2").replace(/^(\w{3,})is(e|es|ed|ing)$/, "$1iz$2");
-  const norm = (s) => digits(expand(s).replace(/'/g, "").replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean)).map(us);
+  const norm = (s) => digits(expand(s).replace(/(\d),(?=\d{3}\b)/g, "$1").replace(/'/g, "").replace(/[^\p{L}\p{N}\s]/gu, " ").split(/\s+/).filter(Boolean)).map(us);
   const script = norm(table(S.script).map((r) => r.say).join(" "));
   const tp = opt("--transcript") ?? (fs.existsSync(path.join(dir, "work", "transcript.json")) ? "work/transcript.json" : null), tj = tp ? readJSON(path.join(dir, tp)) : null;
   if (!tj) R.warn("listen", "no transcript: the script was diffed against the voice's own timestamps only; run node providers/run.mjs <videoDir> listen to diff what is heard");
@@ -66,7 +67,9 @@ if (S) {
     const miss = [], extra = [];
     while (i < n && (j >= m || L[i + 1][j] >= L[i][j + 1]) && !(j < m && script[i] === heard[j])) miss.push(script[i++]);
     while (j < m && (i >= n || L[i][j + 1] > L[i + 1][j]) && !(i < n && script[i] === heard[j])) extra.push(heard[j++]);
-    if (miss.length || extra.length) diffs.push({ at: i, miss: miss.join(" "), extra: extra.join(" ") });
+    // "flock split" heard as "flocks split": a final s run into the next word's s is how the ear joins them, not a misread
+    const liaison = miss.length === 1 && extra.length === 1 && extra[0] === miss[0] + "s" && /^s/.test(script[i] ?? "");
+    if ((miss.length || extra.length) && !liaison) diffs.push({ at: i, miss: miss.join(" "), extra: extra.join(" ") });
   }
   const off = diffs.reduce((a, d) => a + Math.max(d.miss.split(" ").filter(Boolean).length, d.extra.split(" ").filter(Boolean).length), 0);
   for (const d of diffs.slice(0, 12)) R.fail(`said@${d.at}`, `script "${d.miss || "-"}" heard "${d.extra || "-"}" (near "${script.slice(Math.max(0, d.at - 3), d.at).join(" ")}")`, "regenerate that line once with the pronunciation in the table (IPA in slashes), or fix the script");

@@ -20,18 +20,18 @@ const polyEdge = (x: number, z: number, P: XZ[]) => {
   }
   return d;
 };
-export type Body = { box?: Box4; poly?: XZ[]; yaw?: number; c?: XZ; level: Keyed; floor?: number; deep?: string; shallow?: string; foam?: number; waves?: number };
+export type Body = { box?: Box4; poly?: XZ[]; yaw?: number; c?: XZ; level: Keyed; floor?: number; deep?: string; shallow?: string; foam?: number; waves?: number; clear?: number };
 
 const TIME = { value: 0 };
 const waterMaterial = (B: Body) => {
   const m = new THREE.MeshStandardMaterial({ color: "#ffffff", roughness: 0.14, metalness: 0, transparent: true, depthWrite: true });
-  const U = { cDeep: { value: new THREE.Color(B.deep ?? "#24586a") }, cShallow: { value: new THREE.Color(B.shallow ?? "#5fa3a0") }, uFoam: { value: B.foam ?? 0.09 }, uWave: { value: B.waves ?? 1 }, uTime: TIME };
+  const U = { cDeep: { value: new THREE.Color(B.deep ?? "#24586a") }, cShallow: { value: new THREE.Color(B.shallow ?? "#5fa3a0") }, uFoam: { value: B.foam ?? 0.09 }, uWave: { value: B.waves ?? 1 }, uClear: { value: B.clear ?? 0 }, uTime: TIME };
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, U);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float aGround; attribute float aEdge; varying float vGround; varying float vEdge; varying vec3 vWW;")
       .replace("#include <worldpos_vertex>", "#include <worldpos_vertex>\nvGround = aGround; vEdge = aEdge; vWW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
-uniform vec3 cDeep, cShallow; uniform float uFoam, uWave, uTime; varying float vGround; varying float vEdge; varying vec3 vWW;
+uniform vec3 cDeep, cShallow; uniform float uFoam, uWave, uTime, uClear; varying float vGround; varying float vEdge; varying vec3 vWW;
 float wH(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float wN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(wH(i), wH(i + vec2(1, 0)), f.x), mix(wH(i + vec2(0, 1)), wH(i + vec2(1, 1)), f.x), f.y); }`)
@@ -43,7 +43,7 @@ float wN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
         foam = smoothstep(0.35, 0.7, foam * (0.55 + 0.6 * br));
         wc = mix(wc, vec3(0.93, 0.95, 0.94), foam * 0.85);
         diffuseColor.rgb = wc;
-        diffuseColor.a = mix(0.72, 0.94, smoothstep(0.0, 0.4, wd)) * smoothstep(0.0, 0.025, wd + foam * 0.02);`)
+        diffuseColor.a = mix(0.72, 0.94, smoothstep(0.0, 0.4, wd)) * (1.0 - 0.6 * uClear * (1.0 - foam)) * smoothstep(0.0, 0.025, wd + foam * 0.02);`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
         { vec2 q = vWW.xz * 3.2; float e = 0.06, t = uTime * 0.6;
           float a = wN(q + vec2(t, t * 0.7)) + 0.5 * wN(q * 2.3 - vec2(t * 0.8, -t));
@@ -53,7 +53,7 @@ float wN(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
           normal = normalize(normal + (viewMatrix * vec4(pw, 0.0)).xyz); }`)
       .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\nroughnessFactor = mix(roughnessFactor, 0.85, foam);");
   };
-  m.customProgramCacheKey = () => "water" + (B.deep ?? "") + (B.shallow ?? "") + (B.foam ?? "") + (B.waves ?? "");
+  m.customProgramCacheKey = () => "water" + (B.deep ?? "") + (B.shallow ?? "") + (B.foam ?? "") + (B.waves ?? "") + (B.clear ?? "");
   return m;
 };
 

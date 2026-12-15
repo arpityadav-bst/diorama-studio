@@ -26,7 +26,9 @@ if (!E.hero) R.fail("engage.hero", "plan.engage names no hero", 'add "engage": {
 // ---- where things are (metres), for distance and the close-up ----
 const room = (id) => (plan.set?.rooms ?? []).find((r) => (r.items ?? []).some((i) => i.id === id));
 const nodePos = (id, f = 0) => {
-  const s = (plan.solids ?? []).find((x) => x.id === id) ?? (plan.set?.products ?? []).find((x) => x.id === id) ?? (plan.set?.vehicles ?? []).find((x) => x.id === id);
+  const cr = (plan.creatures ?? []).find((x) => id === x.id || id.startsWith(x.id + ":"));
+  if (cr) { const r = cr.path ? cr.path.reduce((a, q) => (q[0] <= f ? q : a), cr.path[0]) : null; return r ? [r[1], 0.5, r[2]] : cr.at ? [cr.at[0], 0.5, cr.at[1]] : null; }
+  const s = (plan.solids ?? []).find((x) => x.id === id) ?? (plan.set?.things ?? []).find((x) => x.id === id) ?? (plan.set?.products ?? []).find((x) => x.id === id) ?? (plan.set?.vehicles ?? []).find((x) => x.id === id);
   if (s?.at) return s.at;
   const c = (plan.cast ?? []).find((x) => x.id === id);
   if (c?.walk?.length) { const r = c.walk.reduce((a, q) => (q[0] <= f ? q : a), c.walk[0]); return [r[1], r[2] + 1, r[3]]; }
@@ -62,7 +64,9 @@ const key = (s, x) => `${s.place ?? "-"}|${Math.round(x.yaw / 30)}|${tilt(x)}|${
 // ---- motion inside a shot: the camera travels, or something keyed changes ----
 const keyedIn = (a, b) => Object.values(plan.anim ?? {}).some((A) => (A.keys ?? []).some((r, q, K) => q > 0 && r[0] > a && K[q - 1][0] < b && r.slice(1).some((v, m) => v !== K[q - 1][m + 1])))
   || (plan.cast ?? []).some((c) => (c.walk ?? []).some((r, q, K) => q > 0 && r[0] > a && K[q - 1][0] < b && Math.hypot(r[1] - K[q - 1][1], r[3] - K[q - 1][3]) > 0.1) && (c.vis ?? [[0, 1e9]]).some(([x, y]) => x < b && y > a))
-  || (plan.set?.vehicles ?? []).some((v) => (v.drive ?? []).some((d) => d.a < b && d.b > a)) || (plan.animal?.path ?? []).some((r, q, K) => q > 0 && r[0] > a && K[q - 1][0] < b);
+  || (plan.set?.vehicles ?? []).some((v) => (v.drive ?? []).some((d) => d.a < b && d.b > a)) || (plan.animal?.path ?? []).some((r, q, K) => q > 0 && r[0] > a && K[q - 1][0] < b)
+  || (plan.creatures ?? []).some((c) => (c.vis ?? [[0, 1e9]]).some(([x, y]) => x < b && y > a)) // creatures always move (gait, wander, breath)
+  || (plan.set?.things ?? []).some((t) => (t.drive ?? []).some((d) => d.a < b && d.b > a));
 
 const T = transitions(plan), endcard = (plan.text ?? []).find((t) => t.kind === "endcard");
 const info = S.map((s) => {

@@ -85,9 +85,15 @@ export const seatAll = (root: THREE.Object3D) => {
       if (lift > 0.0005 && lift <= Math.max(0.12, 0.5 * size.y)) { P.obj.position.y += lift + 0.0005; }
       else if (lift <= 0.0005) {
         // floating a little: lower onto the surface under its lowest points
-        const lows = [...seatPts].sort((a, b) => a.y - b.y).slice(0, 16);
-        let gap = Infinity;
-        for (const p of lows) { ray.set(p.clone().add(new THREE.Vector3(0, 0.001, 0)), down); ray.far = 0.05; const h = ray.intersectObjects(others, false)[0]; gap = Math.min(gap, h ? p.y - h.point.y : Infinity); }
+        // every point at the lowest level, strided to 160: the 16 lowest alone can all lie on an overhang (a pizza wider
+        // than its plate) and see the table under it instead of the plate it rests on
+        const y0 = Math.min(...seatPts.map((p) => p.y)), bot = seatPts.filter((p) => p.y < y0 + 0.003), lows = bot.filter((_, i) => i % Math.ceil(bot.length / 160) === 0);
+        let gap = Infinity; const hit = new Set<THREE.Mesh>();
+        for (const p of lows) { ray.set(p.clone().add(new THREE.Vector3(0, 0.001, 0)), down); ray.far = 0.05; const h = ray.intersectObjects(others, false)[0]; if (h) hit.add(h.object as THREE.Mesh); gap = Math.min(gap, h ? p.y - h.point.y : Infinity); }
+        // and the highest point of each surface hit that lies under the part's footprint: rays from sampled points can
+        // miss a raised rim between them (a plate's rim under a pizza), and the part would sink into it
+        const fp = new THREE.Box3().setFromPoints(bot), c = fp.getCenter(new THREE.Vector3()), rx = Math.max(1e-3, (fp.max.x - fp.min.x) / 2), rz = Math.max(1e-3, (fp.max.z - fp.min.z) / 2);
+        for (const q of samplePoints([...hit], 3000)) if (((q.x - c.x) / rx) ** 2 + ((q.z - c.z) / rz) ** 2 < 1 && q.y < y0 + 0.001) gap = Math.min(gap, y0 - q.y);
         if (gap > 0.002 && gap < 0.03) P.obj.position.y -= gap;
       }
     }

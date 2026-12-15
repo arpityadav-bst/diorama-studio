@@ -66,6 +66,9 @@ before, into the cut), `whip` (a fast pan, default on a mood change), `match` (a
 | `vehicles` | `[{ "id": "car2", "kind": "car", "at": [50, 0, -1.8], "drive": [{ "from": [50, -1.8], "to": [-30, -1.8], "a": 860, "b": 1060 }] }]` |
 | `bench` | `{ "size": [0.7, 0.5], "top": 0.6, "color": "#5a3d2b" }` (object close-ups) |
 | `products` | `[{ "id": "phone", "kind": "phone", "at": [0, 0.6, 0.12], "colors": { "body": "#F3EBDD" } }]` |
+| `things` | `[{ "id": "gunTruck", "kind": "army truck", "at": [-80, 0, 18], "yaw": 0, "mount": "gun", "bounce": 0.8, "drive": [{ "from": [-80, 18], "to": [-24, 18], "a": 400, "b": 586 }] }]`; any kind or alias in config/families.json; fences take `path`; `colors`, `scale`, `size`, `seat: false` |
+| `crops` | `[{ "kind": "wheat", "area": [-78, 68, -82, 11], "trailsFrom": "creatures", "trails": [[[-24, 13], [-20, 2]]], "clear": [[x, z, r]] }]` |
+| `water[].clear` | 0 to 1: how see-through deep water is (fish under the surface) |
 | `buildings`, `towns`, `forests`, `models`, `water`, `canals`, `rivers` | see ENGINE.md World sets |
 
 ## Moving and dressing things
@@ -84,6 +87,12 @@ before, into the cut), `whip` (a fast pan, default on a mood change), `match` (a
 |---|---|
 | `cast[].hold` | a node id the near hand holds when it is within 1.1 m of the chest (about 1.3 m above the feet when standing): stand a person 0.5 m or closer from a desk prop to touch it. Without `hold`, hands reach the nearest holdable prop. |
 | `cast[]` | `{ "id": "handler", "outfit": { "jacket": "#3b6ea5" }, "vis": [[0, 146]], "walk": [[0, 0.85, 0.15, 3.8], [112, 0.85, 0.15, 0.7]], "hold": "harness_handle" }` |
+| `sheet` | `true` for a reference sheet of stills (one tile per shot, no story): the cutaway rule is off; seating, overlap and creature rules still run |
+| `creatures[]` | `{ "id": "emus", "species": "emu", "count": 40, "seed": 11, "at": [-12, -22], "spread": 8, "vis": [[0, 972]], "acts": [{ "a": 0, "act": "graze" }, { "a": 36, "act": "look", "at": "camera" }, { "a": 666, "act": "scatter", "from": [-20, 6], "speed": 12 }] }` |
+| `creatures[].path` | `[[f, x, z], ...]` the creature's (or the group's) anchor; the speed follows the rows; also wheat trails |
+| `creatures[].acts` | idle, graze, peck, eat, walk, trot, run, gallop, hop, look (`at` [x, y, z] or "camera"), sit, lie, sleep, playdead, startle, flee and scatter (`from` [x, z]), fly and glide (`alt` [[f, m]]), swim (`alt` above the bed), slither |
+| `creatures[]` other | `scale` (size times), `colors` { base, belly, tip, mark, markColor }, `avoid` [[x0, x1, z0, z1]], `yaw`; nodes `<id>` and `<id>:<k>` |
+| `fx` | `{ "kind": "dust", "follow": "gunTruck", "a": 400, "b": 967 }`; also smoke, fire, splash (`at` or `follow`, `rate`, `size`) |
 | `animal.path` | `[[0, 0.3, 0.15, 3.8, 3.14159], [110, 0.3, 0.15, 0.6, 3.14159]]` = `[f, x, y, z, yaw]` |
 | `animal.beats` | `{ "at": 110, "act": "stop" }`, `{ "at": 735, "act": "look", "clip": "Look" }`, `{ "at": 442, "act": "clip", "clip": "Sit" }`, `{ "at": 476, "act": "clip", "clip": "Sit_Idle", "loop": true }` |
 | clips | the 10 in `config/animals.json` (`clips`, with the pose each starts and ends in) |

@@ -90,4 +90,8 @@ export type WorldSpec = {
   rooms?: RoomSpec[]; buildings?: BuildingSpec[]; towns?: TownSpec[]; vehicles?: VehicleSpec[]; forests?: ForestSpec[] | false; models?: ModelSpec[];
   keepOut?: Box4[]; near?: { area: Box4; n?: number } | false; horizon?: { rings?: number; color?: string } | false;
   haze?: [near: number, far: number]; tiltShift?: number | false;
+  /** procedural things by kind (world/things) and crop fields (world/crops.ts) */
+  things?: ThingSpec[]; crops?: CropSpec[];
 };
+import type { ThingSpec } from "./things/kit";
+import type { CropSpec } from "./crops";

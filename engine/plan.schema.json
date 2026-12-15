@@ -336,7 +336,7 @@
       "required": [
         "kind"
       ],
-      "description": "kind world (any topic, ENGINE.md World sets): seed, terrain {size, center, res, base, noise, hills, mountains, ranges, flats, heightfield, tints, snowline, rockline, shoreY}, water [{id, box|poly, level, carve, carveBox, depth, shore, wobble}], canals [{id, path, width, wall, tops, floors, levels, gates}], rivers, roads, buildings, towns, vehicles [{id, kind, length, at, yaw}], forests [{area, n, kind, mask}], models [{id, file, at, yaw, scale, surface, ground}], keepOut, near, horizon, haze, tiltShift. kind garden: seed, lawn [tintA, tintB], rings [[x0,z0,x1,z1,n]], houses [[x,z,yaw]], near {area, keepOut, minX, tufts, stones, stoneEdge}, models [[id,x,y,z,yaw,scale]], ridge World also: unit (metres per world unit, default 1), pavements, crossings, products, bench, rooms [{id, at, yaw, size [w,d,h], y, wall, floor, apron, window {wall, at, size, sill, night}, items [{kind desk|chair|pc|monitor|laptop|lamp|bed, id, at [x,z], yaw, h, ui {kind work|idle|done, a, b, rows, color, ground}, light}]}]; models take tint; vehicles take drive [{from,to,a,b}]."
+      "description": "kind world (any topic, ENGINE.md World sets): seed, terrain {size, center, res, base, noise, hills, mountains, ranges, flats, heightfield, tints, snowline, rockline, shoreY}, water [{id, box|poly, level, carve, carveBox, depth, shore, wobble}], canals [{id, path, width, wall, tops, floors, levels, gates}], rivers, roads, buildings, towns, vehicles [{id, kind, length, at, yaw}], forests [{area, n, kind, mask}], models [{id, file, at, yaw, scale, surface, ground}], keepOut, near, horizon, haze, tiltShift. kind garden: seed, lawn [tintA, tintB], rings [[x0,z0,x1,z1,n]], houses [[x,z,yaw]], near {area, keepOut, minX, tufts, stones, stoneEdge}, models [[id,x,y,z,yaw,scale]], ridge World also: unit (metres per world unit, default 1), pavements, crossings, products, bench, rooms [{id, at, yaw, size [w,d,h], y, wall, floor, apron, window {wall, at, size, sill, night}, items [{kind desk|chair|pc|monitor|laptop|lamp|bed, id, at [x,z], yaw, h, ui {kind work|idle|done, a, b, rows, color, ground}, light}]}]; models take tint; vehicles take drive [{from,to,a,b}]. things [{id, kind (config/families.json kind or alias: truck1930, tractor, plane, farmhouse, barn, windmill, tank, fence, gum, haybale, crate, radio and more), at [x,y,z], yaw deg, scale, colors, ground, seat, path [[x,z]] for fence, drive [{from,to,a,b}], bounce, spin rpm, mount gun, size, height, radius}]; crops [{kind wheat|corn|grass|reeds|flowers, area [x0,x1,z0,z1], density, height, color, bloom, fine [[x,z,r]], trails [[[x,z]...]], trailWidth, trailsFrom creatures, clear [[x,z,r]]}]."
     },
     "anim": {
       "type": "object",
@@ -660,7 +660,7 @@
         "required": [
           "kind"
         ],
-        "description": "glow {a,b,fadeIn,fadeOut} | ghostBox {box,a,b,fadeIn,fadeOut} | lift {box,nodes,a,b,ramp,up,tilt} | ribbons {box,a,b,rise,count} | curve {name,pts,w,arrow,keys [f,from,to,vis]} | mark {type breath|drop|pulse|redx, born, keys step rows} | rain {spans} | snow {spans}",
+        "description": "glow {a,b,fadeIn,fadeOut} | ghostBox {box,a,b,fadeIn,fadeOut} | lift {box,nodes,a,b,ramp,up,tilt} | ribbons {box,a,b,rise,count} | curve {name,pts,w,arrow,keys [f,from,to,vis]} | mark {type breath|drop|pulse|redx, born, keys step rows} | rain {spans} | snow {spans} | dust {a,b,follow|at,rate,spread,size,color} | smoke {a,b,follow|at,rate,size,color,rise} | fire {a,b,follow|at,rate,size} | splash {a,b,follow|at,rate,size,color}",
         "properties": {
           "kind": {
             "enum": [
@@ -671,7 +671,11 @@
               "curve",
               "mark",
               "rain",
-              "snow"
+              "snow",
+              "dust",
+              "smoke",
+              "fire",
+              "splash"
             ]
           }
         }
@@ -783,6 +787,7 @@
       "type": "object",
       "description": "written by engine/brand.mjs identity: name, primary, accent, text, headline, body, lockup {file,on}, mark {file,on}"
     },
+    "sheet": { "type": "boolean", "description": "a reference sheet of stills (one tile per shot, each its own place, no story): the story pacing rules such as the cutaway rule do not apply; seating, overlap and creature rules still do" },
     "engage": {
       "type": "object",
       "description": "for engage_check: the hero node id, its height in metres, the turn's frame",
@@ -796,6 +801,17 @@
         "turn": {
           "type": "integer"
         }
+      }
+    },
+    "creatures": {
+      "type": "array",
+      "description": "Living beings from config/species.json (engine/creature): [{id, species (preset, alias or any name: nearest archetype), count (1 = one creature; more = a group with boids), scale, seed, vis [[a,b]], at [x,z], spread (m), path [[f,x,z]] (the creature or the group's anchor), acts [{a, b?, act: idle|graze|peck|eat|walk|trot|run|gallop|hop|flee|scatter|startle|look|sit|lie|sleep|playdead|fly|glide|swim|slither, from [x,z], at [x,y,z]|camera, speed}], alt [[f,m]] (flyers and swimmers), colors {base, belly, tip, mark, markColor}, avoid [[x0,x1,z0,z1]], yaw}]. Node ids: <id> (the group's box) and <id>:<k> (one member).",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "species"
+        ]
       }
     }
   }

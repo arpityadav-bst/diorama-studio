@@ -1,0 +1,1359 @@
+{
+ "_note": "Creature catalogue (engine/creature, plan.creatures). An archetype is a body plan built from parameters; a preset maps a common name to an archetype plus overrides. Lengths are shares of `size` (metres): the head-top height standing for biped, bird and quadruped, the body length for swimmer, crawler and serpent. Legs: each entry is a left and right pair; `at` [x forward, y up, z out] from the body centre; `bones` three lengths (the first is fixed in the body when fix is first, the last keeps its slope when fix is last); `bend` is where the middle joint points (fwd, back, up). Speeds: an archetype's are sizes per second, a preset's are metres per second. real: the head-top or body-length range in metres for the scale check (default size x 0.8 to 1.25).",
+ "archetypes": {
+  "quadruped": {
+   "body": {
+    "len": 0.72,
+    "h": 0.3,
+    "w": 0.26,
+    "y": 0.56,
+    "taper": 0.12
+   },
+   "neck": {
+    "len": 0.3,
+    "w": 0.085,
+    "segs": 4,
+    "base": [
+     0.3,
+     0.07
+    ],
+    "rest": [
+     0.52,
+     0.88
+    ]
+   },
+   "head": {
+    "size": 0.2,
+    "snout": "muzzle",
+    "snoutLen": 0.5,
+    "ears": "pointy",
+    "earLen": 0.35,
+    "horns": "none"
+   },
+   "legs": [
+    {
+     "at": [
+      0.25,
+      -0.06,
+      0.085
+     ],
+     "bones": [
+      0.24,
+      0.22,
+      0.11
+     ],
+     "bend": "back",
+     "fix": "last",
+     "foot": "paw",
+     "w": 0.045
+    },
+    {
+     "at": [
+      -0.26,
+      -0.03,
+      0.09
+     ],
+     "bones": [
+      0.25,
+      0.24,
+      0.14
+     ],
+     "bend": "fwd",
+     "fix": "last",
+     "foot": "paw",
+     "w": 0.055
+    }
+   ],
+   "tail": {
+    "len": 0.35,
+    "w": 0.035,
+    "segs": 6,
+    "kind": "thin",
+    "lift": 0.35
+   },
+   "coat": {
+    "kind": "fur",
+    "base": "#9a7a56",
+    "belly": "#d8c7a8",
+    "tip": "#6a5238",
+    "mark": "none",
+    "markColor": "#3a2a1c",
+    "len": 0.03
+   },
+   "eye": {
+    "size": 0.022,
+    "color": "#2a1c10"
+   },
+   "speed": {
+    "walk": 1.7,
+    "trot": 3.8,
+    "run": 8,
+    "gallop": 12
+   },
+   "gaits": [
+    "walk",
+    "trot",
+    "gallop"
+   ],
+   "turn": 3.2
+  },
+  "bird": {
+   "body": {
+    "len": 0.47,
+    "h": 0.31,
+    "w": 0.28,
+    "y": 0.54,
+    "taper": 0.15
+   },
+   "neck": {
+    "len": 0.42,
+    "w": 0.034,
+    "segs": 8,
+    "base": [
+     0.19,
+     0.065
+    ],
+    "rest": [
+     0.27,
+     0.957
+    ]
+   },
+   "head": {
+    "size": 0.08,
+    "snout": "beak",
+    "snoutLen": 0.95,
+    "ears": "none",
+    "horns": "none"
+   },
+   "legs": [
+    {
+     "at": [
+      0.02,
+      -0.065,
+      0.06
+     ],
+     "bones": [
+      0.136,
+      0.231,
+      0.231
+     ],
+     "bend": "back",
+     "fix": "first",
+     "foot": "toes",
+     "w": 0.014
+    }
+   ],
+   "tail": {
+    "len": 0.0,
+    "w": 0.0,
+    "segs": 0,
+    "kind": "none",
+    "lift": 0
+   },
+   "coat": {
+    "kind": "shaggy",
+    "base": "#5a4a3c",
+    "belly": "#4e4034",
+    "tip": "#a39380",
+    "mark": "none",
+    "markColor": "#2a2420",
+    "len": 0.09
+   },
+   "skin": "#64799a",
+   "eye": {
+    "size": 0.016,
+    "color": "#c06a22"
+   },
+   "speed": {
+    "walk": 0.8,
+    "run": 6
+   },
+   "gaits": [
+    "walk",
+    "run"
+   ],
+   "turn": 4
+  },
+  "biped": {
+   "upright": true,
+   "body": {
+    "len": 0.17,
+    "h": 0.32,
+    "w": 0.21,
+    "y": 0.66,
+    "taper": 0.05
+   },
+   "neck": {
+    "len": 0.05,
+    "w": 0.035,
+    "segs": 1,
+    "base": [
+     0,
+     0.16
+    ],
+    "rest": [
+     0.0,
+     0.93
+    ]
+   },
+   "head": {
+    "size": 0.13,
+    "snout": "none",
+    "snoutLen": 0,
+    "ears": "none",
+    "earLen": 0.12,
+    "horns": "none",
+    "hat": "none"
+   },
+   "legs": [
+    {
+     "at": [
+      0,
+      -0.16,
+      0.055
+     ],
+     "bones": [
+      0.0,
+      0.245,
+      0.245
+     ],
+     "bend": "fwd",
+     "fix": "first",
+     "foot": "shoe",
+     "w": 0.034
+    }
+   ],
+   "arms": {
+    "at": [
+     0.0,
+     0.13,
+     0.12
+    ],
+    "bones": [
+     0.17,
+     0.155
+    ],
+    "w": 0.026,
+    "swing": 0.45
+   },
+   "tail": {
+    "len": 0.0,
+    "w": 0.0,
+    "segs": 0,
+    "kind": "none",
+    "lift": 0
+   },
+   "coat": {
+    "kind": "cloth",
+    "base": "#5b6b4a",
+    "belly": "#4a4a3a",
+    "tip": "#3a3428",
+    "mark": "none",
+    "markColor": "#2a2a2a",
+    "skin": "#d9a98a",
+    "hair": "#4a3426",
+    "shoes": "#2e241c",
+    "len": 0
+   },
+   "eye": {
+    "size": 0.009,
+    "color": "#2a1c10"
+   },
+   "speed": {
+    "walk": 0.8,
+    "run": 3.1
+   },
+   "gaits": [
+    "walk",
+    "run"
+   ],
+   "turn": 3.5
+  },
+  "swimmer": {
+   "body": {
+    "len": 1.0,
+    "h": 0.3,
+    "w": 0.14,
+    "y": 0,
+    "taper": 0.2,
+    "segs": 7
+   },
+   "head": {
+    "size": 0.22,
+    "snout": "fish",
+    "snoutLen": 0.3,
+    "ears": "none",
+    "horns": "none"
+   },
+   "fins": {
+    "tail": 0.32,
+    "dorsal": 0.22,
+    "pectoral": 0.16,
+    "flukes": false
+   },
+   "undulate": "side",
+   "wave": {
+    "amp": 0.07,
+    "len": 0.9,
+    "rate": 2.2
+   },
+   "coat": {
+    "kind": "scale",
+    "base": "#7a8c9a",
+    "belly": "#e8e4d8",
+    "tip": "#3a4a5a",
+    "mark": "none",
+    "markColor": "#2a3a4a",
+    "len": 0
+   },
+   "eye": {
+    "size": 0.035,
+    "color": "#1a1a1a"
+   },
+   "speed": {
+    "swim": 1.0,
+    "run": 3
+   },
+   "gaits": [
+    "swim"
+   ],
+   "turn": 3
+  },
+  "serpent": {
+   "body": {
+    "len": 1.0,
+    "h": 0.034,
+    "w": 0.04,
+    "y": 0,
+    "taper": 0.3,
+    "segs": 28
+   },
+   "head": {
+    "size": 0.045,
+    "snout": "snake",
+    "snoutLen": 0.4,
+    "ears": "none",
+    "horns": "none"
+   },
+   "wave": {
+    "amp": 0.05,
+    "len": 0.32,
+    "rate": 1.4
+   },
+   "coat": {
+    "kind": "scale",
+    "base": "#6a7a3a",
+    "belly": "#d8ccA0",
+    "tip": "#3a4420",
+    "mark": "bands",
+    "markColor": "#2a2a18",
+    "len": 0
+   },
+   "eye": {
+    "size": 0.008,
+    "color": "#c8a020"
+   },
+   "speed": {
+    "slither": 0.4,
+    "run": 1.1
+   },
+   "gaits": [
+    "slither"
+   ],
+   "turn": 3
+  },
+  "crawler": {
+   "body": {
+    "len": 0.42,
+    "h": 0.16,
+    "w": 0.24,
+    "y": 0.2,
+    "taper": 0.1
+   },
+   "head": {
+    "size": 0.16,
+    "snout": "mandible",
+    "snoutLen": 0.2,
+    "ears": "none",
+    "horns": "none",
+    "antennae": 0.45
+   },
+   "abdomen": {
+    "len": 0.5,
+    "w": 0.22,
+    "h": 0.18
+   },
+   "legs": [
+    {
+     "at": [
+      0.12,
+      -0.02,
+      0.1
+     ],
+     "bones": [
+      0.0,
+      0.3,
+      0.38
+     ],
+     "bend": "up",
+     "fix": "first",
+     "foot": "tip",
+     "w": 0.018,
+     "spread": 0.36,
+     "fwd": 0.22
+    },
+    {
+     "at": [
+      0.0,
+      -0.02,
+      0.11
+     ],
+     "bones": [
+      0.0,
+      0.3,
+      0.38
+     ],
+     "bend": "up",
+     "fix": "first",
+     "foot": "tip",
+     "w": 0.018,
+     "spread": 0.4,
+     "fwd": 0.0
+    },
+    {
+     "at": [
+      -0.12,
+      -0.02,
+      0.1
+     ],
+     "bones": [
+      0.0,
+      0.32,
+      0.4
+     ],
+     "bend": "up",
+     "fix": "first",
+     "foot": "tip",
+     "w": 0.018,
+     "spread": 0.38,
+     "fwd": -0.24
+    }
+   ],
+   "coat": {
+    "kind": "shell",
+    "base": "#3a2a1c",
+    "belly": "#2a1e14",
+    "tip": "#5a4430",
+    "mark": "none",
+    "markColor": "#1a1208",
+    "len": 0
+   },
+   "eye": {
+    "size": 0.03,
+    "color": "#101010"
+   },
+   "speed": {
+    "walk": 3,
+    "run": 8
+   },
+   "gaits": [
+    "walk",
+    "run"
+   ],
+   "turn": 6
+  }
+ },
+ "presets": {
+  "person": {
+   "archetype": "biped",
+   "size": 1.75,
+   "real": [
+    1.5,
+    2.05
+   ]
+  },
+  "farmer": {
+   "archetype": "biped",
+   "size": 1.76,
+   "real": [
+    1.5,
+    2.05
+   ],
+   "coat": {
+    "base": "#8a6a46",
+    "belly": "#4a5260",
+    "hat": "#6a5a40"
+   },
+   "head": {
+    "hat": "wide"
+   }
+  },
+  "soldier": {
+   "archetype": "biped",
+   "size": 1.78,
+   "real": [
+    1.5,
+    2.05
+   ],
+   "coat": {
+    "base": "#6b6440",
+    "belly": "#5a5436",
+    "hat": "#5e5838"
+   },
+   "head": {
+    "hat": "slouch"
+   }
+  },
+  "emu": {
+   "archetype": "bird",
+   "size": 1.75,
+   "real": [
+    1.5,
+    2.0
+   ],
+   "speed": {
+    "walk": 1.3,
+    "run": 12
+   },
+   "skin": "#6b6760"
+  },
+  "chicken": {
+   "archetype": "bird",
+   "size": 0.42,
+   "real": [
+    0.3,
+    0.55
+   ],
+   "body": {
+    "len": 0.62,
+    "h": 0.5,
+    "w": 0.42,
+    "y": 0.5
+   },
+   "neck": {
+    "len": 0.22,
+    "w": 0.09,
+    "segs": 4,
+    "base": [
+     0.26,
+     0.12
+    ],
+    "rest": [
+     0.34,
+     0.86
+    ]
+   },
+   "head": {
+    "size": 0.18,
+    "snoutLen": 0.45,
+    "crest": "comb"
+   },
+   "legs": [
+    {
+     "at": [
+      0.02,
+      -0.2,
+      0.08
+     ],
+     "bones": [
+      0.1,
+      0.16,
+      0.14
+     ],
+     "w": 0.03
+    }
+   ],
+   "tail": {
+    "len": 0.3,
+    "w": 0.12,
+    "segs": 2,
+    "kind": "fan",
+    "lift": 0.9
+   },
+   "wings": {
+    "span": 0.38,
+    "chord": 0.34,
+    "kind": "feather",
+    "fly": false
+   },
+   "coat": {
+    "kind": "feather",
+    "base": "#c9643a",
+    "belly": "#b05530",
+    "tip": "#e8a060",
+    "mark": "none"
+   },
+   "skin": "#c8a040",
+   "speed": {
+    "walk": 0.5,
+    "run": 2.5
+   }
+  },
+  "duck": {
+   "archetype": "bird",
+   "size": 0.38,
+   "real": [
+    0.28,
+    0.5
+   ],
+   "body": {
+    "len": 0.75,
+    "h": 0.45,
+    "w": 0.42,
+    "y": 0.42
+   },
+   "neck": {
+    "len": 0.28,
+    "w": 0.08,
+    "segs": 4,
+    "base": [
+     0.3,
+     0.12
+    ],
+    "rest": [
+     0.42,
+     0.86
+    ]
+   },
+   "head": {
+    "size": 0.2,
+    "snout": "bill",
+    "snoutLen": 0.7
+   },
+   "legs": [
+    {
+     "at": [
+      -0.05,
+      -0.18,
+      0.1
+     ],
+     "bones": [
+      0.08,
+      0.1,
+      0.1
+     ],
+     "w": 0.025,
+     "foot": "web"
+    }
+   ],
+   "tail": {
+    "len": 0.12,
+    "w": 0.1,
+    "segs": 1,
+    "kind": "fan",
+    "lift": 0.6
+   },
+   "wings": {
+    "span": 0.9,
+    "chord": 0.3,
+    "kind": "feather",
+    "fly": true
+   },
+   "coat": {
+    "kind": "feather",
+    "base": "#8a7660",
+    "belly": "#a89078",
+    "tip": "#5a4a3a",
+    "mark": "none"
+   },
+   "skin": "#e08a30",
+   "speed": {
+    "walk": 0.5,
+    "run": 1.6,
+    "fly": 16
+   }
+  },
+  "sparrow": {
+   "archetype": "bird",
+   "size": 0.1,
+   "real": [
+    0.07,
+    0.14
+   ],
+   "body": {
+    "len": 0.9,
+    "h": 0.6,
+    "w": 0.55,
+    "y": 0.45
+   },
+   "neck": {
+    "len": 0.16,
+    "w": 0.18,
+    "segs": 2,
+    "base": [
+     0.35,
+     0.15
+    ],
+    "rest": [
+     0.45,
+     0.82
+    ]
+   },
+   "head": {
+    "size": 0.34,
+    "snoutLen": 0.35
+   },
+   "legs": [
+    {
+     "at": [
+      0.0,
+      -0.25,
+      0.1
+     ],
+     "bones": [
+      0.08,
+      0.14,
+      0.16
+     ],
+     "w": 0.03
+    }
+   ],
+   "tail": {
+    "len": 0.6,
+    "w": 0.18,
+    "segs": 1,
+    "kind": "fan",
+    "lift": 0.3
+   },
+   "wings": {
+    "span": 2.3,
+    "chord": 0.5,
+    "kind": "feather",
+    "fly": true
+   },
+   "coat": {
+    "kind": "feather",
+    "base": "#8a6a48",
+    "belly": "#d8ccb4",
+    "tip": "#4a3828",
+    "mark": "stripes",
+    "markColor": "#3a2818"
+   },
+   "skin": "#c8a888",
+   "speed": {
+    "walk": 0.3,
+    "run": 0.8,
+    "fly": 9
+   },
+   "gaits": [
+    "hop",
+    "fly"
+   ]
+  },
+  "dog": {
+   "archetype": "quadruped",
+   "size": 0.68,
+   "real": [
+    0.45,
+    1.0
+   ],
+   "head": {
+    "ears": "floppy"
+   }
+  },
+  "cat": {
+   "archetype": "quadruped",
+   "size": 0.3,
+   "real": [
+    0.22,
+    0.4
+   ],
+   "body": {
+    "len": 0.82,
+    "h": 0.3,
+    "w": 0.26,
+    "y": 0.5
+   },
+   "neck": {
+    "len": 0.16,
+    "w": 0.1,
+    "base": [
+     0.34,
+     0.06
+    ],
+    "rest": [
+     0.52,
+     0.84
+    ]
+   },
+   "head": {
+    "size": 0.24,
+    "snoutLen": 0.22,
+    "ears": "pointy",
+    "earLen": 0.4
+   },
+   "legs": [
+    {
+     "bones": [
+      0.2,
+      0.2,
+      0.09
+     ],
+     "w": 0.04
+    },
+    {
+     "bones": [
+      0.22,
+      0.22,
+      0.12
+     ],
+     "w": 0.048
+    }
+   ],
+   "tail": {
+    "len": 0.85,
+    "w": 0.04,
+    "segs": 8,
+    "kind": "thin",
+    "lift": 0.9
+   },
+   "coat": {
+    "base": "#9a8a78",
+    "belly": "#e0d8cc",
+    "tip": "#6a5e50",
+    "mark": "stripes",
+    "markColor": "#4a3e32"
+   },
+   "eye": {
+    "color": "#b8a030",
+    "size": 0.03
+   },
+   "speed": {
+    "walk": 0.8,
+    "trot": 1.8,
+    "gallop": 7
+   }
+  },
+  "horse": {
+   "archetype": "quadruped",
+   "size": 2.3,
+   "real": [
+    1.8,
+    2.6
+   ],
+   "body": {
+    "len": 0.6,
+    "h": 0.26,
+    "w": 0.2,
+    "y": 0.58
+   },
+   "neck": {
+    "len": 0.38,
+    "w": 0.09,
+    "segs": 5,
+    "base": [
+     0.24,
+     0.08
+    ],
+    "rest": [
+     0.52,
+     0.9
+    ]
+   },
+   "head": {
+    "size": 0.26,
+    "snout": "long",
+    "snoutLen": 0.75,
+    "ears": "pointy",
+    "earLen": 0.25,
+    "mane": true
+   },
+   "legs": [
+    {
+     "at": [
+      0.22,
+      -0.08,
+      0.07
+     ],
+     "bones": [
+      0.2,
+      0.2,
+      0.15
+     ],
+     "w": 0.03,
+     "foot": "hoof"
+    },
+    {
+     "at": [
+      -0.22,
+      -0.05,
+      0.075
+     ],
+     "bones": [
+      0.22,
+      0.22,
+      0.17
+     ],
+     "w": 0.035,
+     "foot": "hoof"
+    }
+   ],
+   "tail": {
+    "len": 0.27,
+    "w": 0.032,
+    "segs": 5,
+    "kind": "hair",
+    "lift": -0.35
+   },
+   "coat": {
+    "kind": "smooth",
+    "base": "#7a4a2c",
+    "belly": "#6a4026",
+    "tip": "#2a1a12",
+    "mark": "none"
+   },
+   "speed": {
+    "walk": 1.7,
+    "trot": 4,
+    "gallop": 12
+   }
+  },
+  "cow": {
+   "archetype": "quadruped",
+   "size": 1.55,
+   "real": [
+    1.25,
+    1.85
+   ],
+   "body": {
+    "len": 0.92,
+    "h": 0.42,
+    "w": 0.36,
+    "y": 0.6
+   },
+   "neck": {
+    "len": 0.18,
+    "w": 0.14,
+    "segs": 3,
+    "base": [
+     0.38,
+     0.05
+    ],
+    "rest": [
+     0.6,
+     0.78
+    ]
+   },
+   "head": {
+    "size": 0.28,
+    "snout": "long",
+    "snoutLen": 0.55,
+    "ears": "side",
+    "earLen": 0.25,
+    "horns": "short"
+   },
+   "legs": [
+    {
+     "at": [
+      0.3,
+      -0.12,
+      0.12
+     ],
+     "bones": [
+      0.18,
+      0.17,
+      0.11
+     ],
+     "w": 0.045,
+     "foot": "hoof"
+    },
+    {
+     "at": [
+      -0.32,
+      -0.1,
+      0.12
+     ],
+     "bones": [
+      0.2,
+      0.19,
+      0.12
+     ],
+     "w": 0.05,
+     "foot": "hoof"
+    }
+   ],
+   "tail": {
+    "len": 0.45,
+    "w": 0.025,
+    "segs": 6,
+    "kind": "tuft",
+    "lift": -1.2
+   },
+   "coat": {
+    "kind": "smooth",
+    "base": "#f2efe8",
+    "belly": "#f2efe8",
+    "tip": "#e0dcd2",
+    "mark": "patch",
+    "markColor": "#1e1c1a"
+   },
+   "speed": {
+    "walk": 1.1,
+    "trot": 2.5,
+    "gallop": 7
+   }
+  },
+  "sheep": {
+   "archetype": "quadruped",
+   "size": 1.0,
+   "real": [
+    0.8,
+    1.3
+   ],
+   "body": {
+    "len": 0.82,
+    "h": 0.46,
+    "w": 0.42,
+    "y": 0.6
+   },
+   "neck": {
+    "len": 0.14,
+    "w": 0.12,
+    "segs": 2,
+    "base": [
+     0.36,
+     0.08
+    ],
+    "rest": [
+     0.56,
+     0.8
+    ]
+   },
+   "head": {
+    "size": 0.24,
+    "snout": "long",
+    "snoutLen": 0.5,
+    "ears": "side",
+    "earLen": 0.3
+   },
+   "legs": [
+    {
+     "at": [
+      0.26,
+      -0.15,
+      0.1
+     ],
+     "bones": [
+      0.17,
+      0.16,
+      0.1
+     ],
+     "w": 0.03,
+     "foot": "hoof"
+    },
+    {
+     "at": [
+      -0.28,
+      -0.13,
+      0.1
+     ],
+     "bones": [
+      0.18,
+      0.18,
+      0.1
+     ],
+     "w": 0.034,
+     "foot": "hoof"
+    }
+   ],
+   "tail": {
+    "len": 0.12,
+    "w": 0.05,
+    "segs": 2,
+    "kind": "thin",
+    "lift": -0.8
+   },
+   "coat": {
+    "kind": "wool",
+    "base": "#ece4d2",
+    "belly": "#d8ceb8",
+    "tip": "#f4eee0",
+    "mark": "none"
+   },
+   "skin": "#2a2420",
+   "speed": {
+    "walk": 0.9,
+    "trot": 2.2,
+    "gallop": 6
+   }
+  },
+  "fish": {
+   "archetype": "swimmer",
+   "size": 0.3,
+   "real": [
+    0.15,
+    0.5
+   ]
+  },
+  "snake": {
+   "archetype": "serpent",
+   "size": 1.4,
+   "real": [
+    0.6,
+    2.5
+   ]
+  },
+  "ant": {
+   "archetype": "crawler",
+   "size": 0.012,
+   "real": [
+    0.005,
+    0.025
+   ],
+   "body": {
+    "len": 0.26,
+    "h": 0.14,
+    "w": 0.14
+   },
+   "abdomen": {
+    "len": 0.42,
+    "w": 0.24,
+    "h": 0.22
+   },
+   "coat": {
+    "base": "#2a1810",
+    "belly": "#1a0e08",
+    "tip": "#4a2a18"
+   }
+  },
+  "crab": {
+   "archetype": "crawler",
+   "size": 0.18,
+   "real": [
+    0.08,
+    0.3
+   ],
+   "sideways": true,
+   "head": {
+    "antennae": 0.12,
+    "snout": "none",
+    "size": 0.1
+   },
+   "body": {
+    "len": 0.5,
+    "h": 0.22,
+    "w": 0.7,
+    "y": 0.26
+   },
+   "abdomen": {
+    "len": 0,
+    "w": 0,
+    "h": 0
+   },
+   "legs": [
+    {
+     "at": [
+      0.1,
+      -0.04,
+      0.3
+     ],
+     "bones": [
+      0.0,
+      0.32,
+      0.36
+     ],
+     "bend": "up",
+     "fix": "first",
+     "foot": "tip",
+     "w": 0.035,
+     "spread": 0.5,
+     "fwd": 0.25
+    },
+    {
+     "at": [
+      0.03,
+      -0.04,
+      0.33
+     ],
+     "bones": [
+      0.0,
+      0.34,
+      0.38
+     ],
+     "bend": "up",
+     "fix": "first",
+     "foot": "tip",
+     "w": 0.035,
+     "spread": 0.55,
+     "fwd": 0.08
+    },
+    {
+     "at": [
+      -0.04,
+      -0.04,
+      0.33
+     ],
+     "bones": [
+      0.0,
+      0.34,
+      0.38
+     ],
+     "bend": "up",
+     "fix": "first",
+     "foot": "tip",
+     "w": 0.035,
+     "spread": 0.55,
+     "fwd": -0.08
+    },
+    {
+     "at": [
+      -0.11,
+      -0.04,
+      0.3
+     ],
+     "bones": [
+      0.0,
+      0.3,
+      0.34
+     ],
+     "bend": "up",
+     "fix": "first",
+     "foot": "tip",
+     "w": 0.033,
+     "spread": 0.48,
+     "fwd": -0.25
+    }
+   ],
+   "arms": {
+    "at": [
+     0.2,
+     0.0,
+     0.22
+    ],
+    "bones": [
+     0.25,
+     0.22
+    ],
+    "w": 0.05,
+    "swing": 0.05,
+    "claw": true
+   },
+   "coat": {
+    "kind": "shell",
+    "base": "#c8502a",
+    "belly": "#e8b090",
+    "tip": "#e87040",
+    "mark": "none"
+   },
+   "speed": {
+    "walk": 0.3,
+    "run": 1
+   }
+  }
+ },
+ "aliases": {
+  "emus": "emu",
+  "people": "person",
+  "man": "person",
+  "woman": "person",
+  "human": "person",
+  "gunner": "soldier",
+  "major": "soldier",
+  "hen": "chicken",
+  "rooster": "chicken",
+  "bird": "sparrow",
+  "birds": "sparrow",
+  "finch": "sparrow",
+  "puppy": "dog",
+  "hound": "dog",
+  "kitten": "cat",
+  "pony": "horse",
+  "bull": "cow",
+  "cattle": "cow",
+  "calf": "cow",
+  "lamb": "sheep",
+  "tuna": "fish",
+  "python": "snake",
+  "viper": "snake",
+  "insect": "ant",
+  "lobster": "crab"
+ },
+ "keywords": {
+  "bird": [
+   "bird",
+   "fowl",
+   "wren",
+   "lark",
+   "robin",
+   "owl",
+   "heron",
+   "stork",
+   "crane",
+   "goose",
+   "swan",
+   "turkey",
+   "peacock",
+   "parrot",
+   "finch",
+   "tit"
+  ],
+  "quadruped": [
+   "ox",
+   "buffalo",
+   "bison",
+   "camel",
+   "llama",
+   "alpaca",
+   "donkey",
+   "mule",
+   "zebra",
+   "giraffe",
+   "hippo",
+   "rhino",
+   "moose",
+   "elk",
+   "antelope",
+   "gazelle",
+   "leopard",
+   "cheetah",
+   "panther",
+   "hyena",
+   "badger",
+   "otter",
+   "squirrel",
+   "hedgehog",
+   "lizard",
+   "crocodile",
+   "tortoise",
+   "turtle"
+  ],
+  "swimmer": [
+   "fish",
+   "cod",
+   "bass",
+   "pike",
+   "ray",
+   "seal"
+  ],
+  "crawler": [
+   "ant",
+   "bee",
+   "wasp",
+   "fly",
+   "cricket",
+   "grasshopper",
+   "cockroach",
+   "scorpion",
+   "tick",
+   "mite",
+   "louse"
+  ],
+  "serpent": [
+   "snake",
+   "eel",
+   "worm",
+   "serpent",
+   "anaconda"
+  ],
+  "biped": [
+   "person",
+   "man",
+   "woman",
+   "soldier",
+   "worker",
+   "farmer",
+   "chef",
+   "doctor"
+  ]
+ }
+}

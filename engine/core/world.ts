@@ -27,6 +27,7 @@ import { seatAll } from "../world/seat";
 import { allLoaded } from "./load";
 import { cInfAt, keyDir, light as lightOf, tilt as tiltOf } from "./polish";
 import { actorsAt } from "./actors";
+import { Creatures } from "../creature/herd";
 
 export type Frame = { focus: number; cInf: number; mood: string; tilt: number; band: number };
 /** where a focus target is at frame f: a plan node's box centre, or a person's chest (`cast:<id>`) */
@@ -43,7 +44,7 @@ export class World {
   private fog = new THREE.Fog("#cdbfa6", 30, 300);
   private envs: Partial<Record<string, THREE.Texture>> = {};
   /** read by the scene probe (core/scan.ts) */
-  animal = new Animal(); sky = new Sky(); cast: Cast; fx: Effects; marks: Marks; props: Props;
+  animal = new Animal(); sky = new Sky(); cast: Cast; creatures: Creatures; fx: Effects; marks: Marks; props: Props;
   private sunDir = new THREE.Vector3();
   private worldUp: ((f: number, fps: number) => void) | null = null;
   constructor(gl: THREE.WebGLRenderer) {
@@ -59,6 +60,8 @@ export class World {
     buildSolids(R);
     buildDecals(); attachToNodes(R); // decals and attachments wait for their host node (glTF and solids land later)
     R.add(this.animal.root);
+    // creatures after the set: their tracks read the ground and steer round its walls and things (engine/creature)
+    const tmp = new THREE.PerspectiveCamera(); this.creatures = new Creatures(R, (f) => { applyCam(tmp, camAt(f)); return tmp.position.clone(); });
     this.cast = new Cast(R); this.fx = new Effects(R); this.marks = new Marks(R);
   }
 
@@ -98,6 +101,7 @@ export class World {
     this.props.update(f);
     updateNodes(f);
     this.animal.update(f);
+    this.creatures.update(f, cam.position);
     const fwd = new THREE.Vector3(); cam.getWorldDirection(fwd);
     let focusP = cam.position.clone().addScaledVector(fwd, 4);
     // the focus target is chosen once per shot and followed through it: a pick that flips frame to frame pops the

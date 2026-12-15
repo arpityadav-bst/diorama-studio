@@ -89,6 +89,44 @@ on mountains (`rockline`), snow only over `snowline` (set `false` where it never
 edge foam, no floor rings; fog haze to the horizon (`haze [near, far]`); tilt-shift on high wides (from the camera
 pitch, `tiltShift` scales it).
 
+## Living beings and any noun (2026-12-15)
+
+**Creatures (`plan.creatures`, `engine/creature/`, `config/species.json`).** Any living being is an archetype built
+from parameters: `quadruped`, `bird` (flyers fly and glide), `biped` (a full 3D body; the flat bean cast stays the
+default for people), `swimmer` (a travelling-wave spine), `serpent` (each segment on the head's own trail) and
+`crawler` (insects, spiders, crabs, sideways walkers). 16 presets (person, farmer, soldier, emu, chicken, duck,
+sparrow, dog, cat, horse, cow, sheep, fish, snake, crab, ant) map a name to an archetype plus overrides; aliases and
+keywords catch other names, and an unknown name falls back to the nearest archetype (a "gazelle" is a quadruped, a
+"heron" a bird). Nothing fits: `node engine/resolve.mjs <video> <noun> --fal` prices a fal image-to-3D prop.
+Gaits: walk, trot, run, gallop, hop, fly, glide, swim, slither, chosen from the speed. Acts: idle, graze, peck, eat,
+look (at a point or the camera), sit, lie, sleep, playdead, startle, flee, scatter. A `count` over 1 is a group:
+boids on a sunflower disc with wander, separation, obstacle steering (every solid and placed thing) and a hard
+push-out, so no two members ever pass into each other. Everything is precomputed when the world is built
+(`track.ts`, `feet.ts`), so out-of-order render tabs agree. Feet plant and stay planted (`feet.ts`: one lift per cycle
+at the gait's phase, landing aimed ahead by the velocity), two-bone IK with a pole per leg (`rig.ts`), mammal legs
+stand at 94% of their reach with the upper leg inside the body, chains (necks, tails) are tapered frustums with
+ellipsoid joints so a bend never shows a ledge. Drawn with instancing, one mesh per part per species
+(`herd.ts`), with a stable per-member tint. Nodes: `<id>` (the group's box, for `cam.frame.on` and subjects) and
+`<id>:<k>` (one member). Coats: smooth, fur, shaggy, feather, scale, shell; marks spots, stripes, patch, bands.
+The probe checks every creature (`checks/creature_rules.mjs`): planted-foot slide (3 cm on a 0.7 m dog, scaled),
+legs stretched past their bones, joints folded flat, head pops between samples, group members passing through each
+other, and the size against the species' real range.
+
+**Things (`set.things`, `engine/world/things/`, `config/families.json`).** One resolver from a noun to a code-built
+thing: vehicles (truck1930 with `mount: "gun"`, tractor, cart, bike, motorbike, plane, biplane, car, truck, boat,
+ship, tug, loco, train), buildings (house, farmhouse, barn, shed, silo, hut, tent, water tank, windmill, fence along a
+`path`, shop with an awning and a sign board), plants (tree, oak, conifer, palm, gum, deadtree, bush, cactus, flower,
+pottedplant, haybale, stump, sheaf), furniture, food (apple to pizza and plate), tools, electronics (radio, tv,
+camera, speaker, phone, laptop) and misc (rock, sign, flag, mailbox, well, lamppost, sandbags, campfire). Aliases
+("army truck", "cafe", "smartphone") are in families.json. Every thing is registered by id, seated, overlap-checked
+and given a flat pad; `drive` legs move it with rolling wheels and `bounce` for a rough ride. `set.crops` (wheat,
+corn, grass, reeds) fill an area with cards that part along `trails` or along the creature paths
+(`trailsFrom: "creatures"`). FX kinds `dust` (following a moving node), `smoke`, `fire`, `splash` (`core/fx2.ts`).
+`node engine/resolve.mjs <video> [noun ...]` walks the order for any noun: a species, a procedural thing, the free
+catalogue (Poly Haven CC0, Quaternius), then fal (priced, under the cost cap), and writes the licence row every time
+(a procedural row is `own work`). A person riding a vehicle is a cast `walk` that follows the vehicle faster than
+3 m/s: the feet stay still. Water bodies take `clear` 0 to 1 so fish show under the surface.
+
 ## Module map
 
 | Folder | Files |
@@ -99,6 +137,8 @@ pitch, `tiltShift` scales it).
 | tools | `fetch.mjs` (free assets), `mix.mjs` (the audio mix), `render.mjs`, `encode.mjs`, `clean.mjs` (after stop 2), `brand.mjs` (story, identity, take) |
 | `text/` | `layout.json` (spots and sizes per aspect), `style` (layout, brand colours), `groups.mjs` (sense groups, show forms), `Overlay` (titles, callouts, chips), `EndCard`, `Captions` (word or phrase), `fonts` (brand fonts) |
 | `cast/` | `walk` (the walking helper), Bean drawing kit (`pen`, `face`, `fxcards`, `pose`; barrel `toon`), cards and pool (`cards`, `cardshade`, `shade`, `cardlights`), `people` (placement from the plan), `inkhull` |
+| `creature/` | `spec` (species to metres), `gait`, `track` (boids, acts, precomputed), `feet` (planted steps), `rig` + `rig2` (IK, neck and head, tail, wings, arms, spines), `coat`, `head`, `parts` (geometry), `herd` (instanced drawing, nodes, scan) |
+| `world/things/` | `kit` (parts), `vehicles2`, `buildings2`, `plants`, `small`, `index` (the resolver), plus `world/crops` and `core/fx2` |
 | `animal/` | `profiles` (rig facts per animal), `planner` (path, arcs, stops, gait, beats), `rig` (clip blending, additive layers, look and turn, centring), `attach` (harness and props on bones or nodes) |
 | `looks/diorama/` | `moods` (base light moods), `presets` (the mood presets and `moodLook`), `pmats` (scan and plain materials), `mats2`, `garden` (the set builder) |
 | `looks/sculpted/` | `presets` (wheatbelt), `wear` (weathering shader), `sculta/*.sculta` (prop sources) |
