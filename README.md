@@ -1,4 +1,6 @@
-# diorama-studio
+<img src="https://raw.githubusercontent.com/arpityadav-bst/arpityadav-bst/main/art/banner-diorama-studio.webp" width="100%" alt="Diorama Studio: any topic, told in a miniature 3D world" />
+
+**[Watch the Emu War](https://appyships.pages.dev/#videos)** &nbsp; **[More of my work](https://appyships.pages.dev)**
 
 A Claude Code skill that makes short narrated videos in a miniature 3D "diorama" look. You ask Claude for
 "a 40 s video about <topic>, diorama look" (always portrait, 9:16); it researches the topic, shows you one brief card to approve, then
