@@ -1,0 +1,18 @@
+diorama-studio
+Copyright (c) 2026 Arpit Yadav. Released under the MIT License (see LICENSE).
+
+Bundled files
+- engine/public/assets (textures, models, skies): Poly Haven and ambientCG, CC0 1.0, public domain.
+  Every file with its source: engine/public/assets/CREDITS.md.
+- engine/public/fonts: Nunito by Vernon Adams, Cyreal and Jacques Le Bailly, and Baloo 2 by Ek Type.
+  SIL Open Font License 1.1 (OFL-Nunito.txt, OFL-Baloo2.txt).
+
+Installed through npm (not bundled; each keeps its own licence)
+- Remotion (remotion, @remotion/*): Remotion License. Free for individuals, non-profits and companies with up
+  to 3 employees; others need a Company License. https://www.remotion.dev/license
+- sculta-3d: GPL-3.0-or-later. Run as a separate program to build props; none of its code is in this repository.
+- three.js: MIT. @react-three/fiber, @react-three/postprocessing: MIT. postprocessing: Zlib. React: MIT.
+- TypeScript: Apache-2.0.
+
+Not included
+- The Labrador model (FeralMotion on fab.com): each user downloads it with their own account.

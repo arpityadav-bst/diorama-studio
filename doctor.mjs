@@ -209,7 +209,7 @@ checkRender(freeGB);
 checkFalKey();
 if (animals) checkLabrador();
 cleanup();
-console.log("note  office use needs a Remotion Company License (the office has one)");
+console.log("note  companies with more than 3 people need a Remotion Company License (remotion.dev/license)");
 
 Object.assign(out, { tmpDir: TMP, provider: prev.provider || "fal", animals, checkedAt: new Date().toISOString() });
 fs.writeFileSync(CONFIG, JSON.stringify(out, null, 2) + "\n");

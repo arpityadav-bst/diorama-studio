@@ -35,7 +35,7 @@ npm ci
 This installs Remotion and three.js from the lock file (a few minutes, once).
 
 **Remotion licence:** Remotion is free for individuals and small teams, but a company needs a company licence.
-We use it under the company licence; check with your lead that you are covered before you render for work.
+See https://www.remotion.dev/license before you render for a company.
 
 ## 4. Your own fal key
 

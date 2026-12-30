@@ -28,13 +28,12 @@ Videos with the Labrador need its model, which is licensed to each user and cann
 2. Download the GLB pack and copy `Labrador_AllAnimations.glb` to `~/.diorama-studio/assets/labrador.glb`.
 3. Run `node doctor.mjs --animals` to confirm it is found.
 
-## Licence note: sculta-3d (GPL-3.0)
+## Licence
 
-The engine installs sculta-3d 0.4.6 (by `npm ci`), the tool that builds the sculpted look's props. sculta-3d is
-GPL-3.0-or-later. We only run it as a tool; the models it writes and the videos made with them are ours. Using the
-skill with it inside the office, and publishing the videos, is fine. Do not publish or hand the skill outside the
-company with sculta-3d bundled in `engine/node_modules` (or listed in `engine/package.json`) without first checking
-the GPL terms.
+MIT, see [LICENSE](LICENSE). Use it, change it, share it, and publish the videos you make with it.
+Bundled and installed parts keep their own licences, listed in [NOTICE](NOTICE). Two to know about: Remotion is free for
+individuals and small teams, larger companies need its company licence. sculta-3d, which builds the props of the sculpted
+look, is GPL-3.0-or-later; it is installed by npm and run as a separate tool, never copied into this skill.
 
 ## Example prompts
 
